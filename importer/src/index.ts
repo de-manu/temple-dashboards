@@ -348,6 +348,8 @@ async function loadIntake(notion: Client): Promise<Intake[]> {
     const appliesTo = (pr["Applies to"]?.relation ?? []).map((r: any) => r.id)
     if (status === "Needs Review" && approval !== "Approved" && (approval || appliesTo.length)) continue
     const subType = plain(pr["Submission Type"]).toLowerCase()
+    // walk-ins are checked in at the Lobby Desk, which makes their sign-up there
+    if (subType.includes("walk")) continue
     out.push({
       id: p.id,
       name,

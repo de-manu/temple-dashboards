@@ -230,7 +230,9 @@
           "comments": "Comments",
           "notes": "Availability Notes",
           "phone": "Phone",
-          "waiver": "Liability Waiver"
+          "waiver": "Liability Waiver",
+          "person": "Person",
+          "intake": "Intake channel"
         }
       },
       {
@@ -250,6 +252,31 @@
           "feedback": "Feedback",
           "status": "Triage status",
           "submitted": "Submitted at"
+        }
+      },
+      {
+        "key": "people",
+        "data_source_id": "73507e73-fce0-82e9-860a-0767cd84b22a",
+        "properties": {
+          "name": "First, Last Name",
+          "email": "Email",
+          "phone": "Phone"
+        }
+      },
+      {
+        "key": "intake",
+        "data_source_id": "d7812d81-5204-4146-b013-fd441a3a7014",
+        "properties": {
+          "title": "Name-Event",
+          "name": "Name",
+          "phone": "Phone Number",
+          "email": "Email",
+          "departure": "Departure Date",
+          "event": "Event",
+          "subType": "Submission Type",
+          "status": "Import Status",
+          "importedTo": "Imported to",
+          "added": "Added to Event"
         }
       }
     ],

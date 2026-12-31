@@ -242,7 +242,7 @@ worker.customBlock("jobs", {
 // Lobby desk: arrivals and departures for a day, one-tap check-in, who is where (lobby176).
 worker.customBlock("lobby", {
   name: "Lobby Desk",
-  description: "Arrivals and departures for one day, one-tap check-in, departure check and who is where",
+  description: "Arrivals and departures for one day, one-tap check-in, walk-ins (QR form or by hand), departure check and who is where",
   icon: { type: "emoji", emoji: "🛎️" },
   path: "./blocks/lobby",
   command: "npx vite build",
@@ -276,8 +276,17 @@ worker.customBlock("lobby", {
         notes: { name: "Availability Notes", type: "rich_text" },
         phone: { name: "Phone", description: "Rollup from People", type: "rollup" },
         waiver: { name: "Liability Waiver", type: "checkbox" },
+        person: { name: "Person", type: "relation" },
+        intake: { name: "Intake channel", type: "select" },
       },
     },
+    people: { name: "People", description: "TOC- Students - Contact Manager: a walk-in guest is added here first", icon: { type: "emoji", emoji: "👤" },
+      properties: { name: { name: "First, Last Name", type: "title" }, email: { name: "Email", type: "email" }, phone: { name: "Phone", type: "phone_number" } } },
+    intake: { name: "Tally Import DB — Sign-ups", description: "Walk-in form answers waiting to be checked in at the desk", icon: { type: "emoji", emoji: "📥" },
+      properties: { title: { name: "Name-Event", type: "title" }, name: { name: "Name", type: "rich_text" }, phone: { name: "Phone Number", type: "phone_number" },
+        email: { name: "Email", type: "email" }, departure: { name: "Departure Date", type: "date" }, event: { name: "Event", type: "select" },
+        subType: { name: "Submission Type", type: "rich_text" }, status: { name: "Import Status", type: "select" }, importedTo: { name: "Imported to", type: "relation" },
+        added: { name: "Added to Event", type: "checkbox" } } },
     rooms: {
       name: "Rooms",
       description: "TOC- Rooms I AM Temple of Chicago (room names only)",
@@ -292,7 +301,9 @@ worker.customBlock("lobby", {
     { action: "page.read", resource: "data_source:feedback" },
     { action: "page.insert", resource: "data_source:feedback" },
     { action: "page.read", resource: ["data_source:events", "data_source:participation", "data_source:rooms"] },
-    { action: "page.update", resource: "data_source:participation" },
+    { action: "page.update", resource: ["data_source:participation", "data_source:intake"] },
+    { action: "page.insert", resource: ["data_source:participation", "data_source:people"] },
+    { action: "page.read", resource: ["data_source:people", "data_source:intake"] },
     { action: "user.read", resource: "current_user" },
   ],
 })

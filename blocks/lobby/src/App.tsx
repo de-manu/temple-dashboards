@@ -5,6 +5,7 @@ import { useMemo, useState } from "react"
 import { useEventPicker } from "../../shared/events"
 import { chk, date, fmtDate, gone, pageId, relIds, sel, text, todayIso } from "../../shared/read"
 import { BoardHeader, FullscreenButton, printedStamp, tryPrint } from "../../shared/ui"
+import { WalkIns } from "./walkin"
 
 /* Lobby desk board (lobby176): who arrives and leaves on a day, check-in with one tap,
    fix a departure date, and find anyone's room. People who should have arrived on an earlier day and are not
@@ -151,6 +152,8 @@ export function App() {
       </div>
       {psnap.status === "error" && <div className="msg attn" role="alert">Could not load sign-ups: {psnap.error.message}</div>}
       {msg && <div className={`msg ${msg.tone}`} role="status">{msg.text}</div>}
+
+      <WalkIns event={event ? { page: event.page, id: event.id, name: event.name } : null} onMsg={(tone, text) => setMsg({ tone, text })} />
 
       {late.length > 0 && day === today && <><h3>Late: should have arrived already</h3><div className="cards">{late.map(p => card(p))}</div></>}
       <h3>Arriving {day === today ? "today" : fmtDate(day)} ({arriving.length})</h3>

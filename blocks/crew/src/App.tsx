@@ -15,9 +15,9 @@ const participation = NotionDataSource.fromKey("participation")
 const seats = NotionDataSource.fromKey("seats")
 const areas = NotionDataSource.fromKey("areas")
 const sops = NotionDataSource.fromKey("sops")
-type Sop = { page: NotionPage; id: string; name: string; lang: string; status: string; translations: string[]; subs: string[] }
+type Sop = { page: NotionPage; id: string; name: string; lang: string; status: string; translations: string[]; subs: string[]; guides: string[] }
 
-type Person = { id: string; name: string; arrival: string | null; departure: string | null }
+type Person = { id: string; name: string; arrival: string | null; departure: string | null; personId: string }
 type Seat = { id: string; personId: string; areaId: string; lead: boolean; days: string }
 type Area = { id: string; name: string; location: string; when: string[]; covers: string; schedule: string; sopIds: string[] }
 
@@ -41,7 +41,7 @@ export function App() {
   const osnap = useQuerySubscription(oq, { limit: 999 })
   const sopById = useMemo(() => new Map(osnap.items.map(({ page, data }) => {
     const g = (k: string) => data.getPropertyByKey(k)
-    const o: Sop = { page, id: pageId(page), name: text(g("title")), lang: sel(g("language")), status: sel(g("status")), translations: relIds(g("translations")), subs: relIds(g("subs")) }
+    const o: Sop = { page, id: pageId(page), name: text(g("title")), lang: sel(g("language")), status: sel(g("status")), translations: relIds(g("translations")), subs: relIds(g("subs")), guides: relIds(g("guides")) }
     return [o.id, o]
   })), [osnap.items])
   const spanishOf = (o: Sop) => o.translations.map(id => sopById.get(id)).find(t => t && t.lang === "Español") ?? null
@@ -63,7 +63,7 @@ export function App() {
 
   const people: Person[] = useMemo(() => !pq ? [] : psnap.items.map(({ page, data }) => {
     const g = (k: string) => data.getPropertyByKey(k)
-    return { id: pageId(page), name: text(g("name")) || "(no name)", arrival: date(g("arrival")), departure: date(g("departure")), status: sel(g("status")) }
+    return { id: pageId(page), name: text(g("name")) || "(no name)", arrival: date(g("arrival")), departure: date(g("departure")), status: sel(g("status")), personId: relIds(g("person"))[0] ?? "" }
   }).filter(p => !gone(p.status)), [psnap.items, pq])
   const personById = useMemo(() => new Map(people.map(p => [p.id, p])), [people])
 
@@ -84,6 +84,13 @@ export function App() {
   const crewOf = (a: Area) => seatList.filter(s => s.areaId === a.id)
     .sort((x, y) => Number(y.lead) - Number(x.lead) || (personById.get(x.personId)?.name ?? "").localeCompare(personById.get(y.personId)?.name ?? ""))
   const shown = areaList.filter(a => crewOf(a).length)
+  /* Guides: people who did this service before (SOP "Guides") and are here this class. Shown so a newcomer knows whom to ask. */
+  const hereByPerson = useMemo(() => new Map(people.filter(p => p.personId).map(p => [p.personId, p])), [people])
+  const guidesOf = (a: Area) => {
+    const ids = new Set<string>()
+    for (const sid of a.sopIds) { const o = sopById.get(sid); if (!o) continue; o.guides.forEach(g => ids.add(g)); o.subs.forEach(x => sopById.get(x)?.guides.forEach(g => ids.add(g))) }
+    return [...ids].map(id => hereByPerson.get(id)).filter((p): p is Person => !!p).sort((x, y) => x.name.localeCompare(y.name))
+  }
 
   /* ---------- search with suggestions (any part of first or last name) ---------- */
   const [q, setQ] = useState("")
@@ -204,6 +211,10 @@ export function App() {
               </ul>
             </div>
             <div>
+              <h4 data-pop>Your guide</h4>
+              {(() => { const gs = guidesOf(openArea); return gs.length
+                ? <ul className="guides" data-pop>{gs.map(p => <li key={p.id}><span className="dot g">{initials(p.name)}</span>{p.name}{span(p) ? <small> · here {span(p)}</small> : null}</li>)}</ul>
+                : <p className="hint">No guide is here for this crew yet. Ask your crew lead.</p> })()}
               <h4 data-pop>When to be there</h4>
               {openArea.schedule ? <p className="sched">{openArea.schedule}</p> : <p className="hint">No times set yet. Ask your crew lead.</p>}
               <h4 data-pop>How it works</h4>
@@ -237,6 +248,7 @@ export function App() {
                 })}
               </span>
               <span className="tc">{crew.length} {crew.length === 1 ? "person" : "people"}{lead ? ` · lead ${personById.get(lead.personId)?.name.split(" ")[0]}` : ""}</span>
+              {guidesOf(a).length > 0 && <span className="tg">Guide: {guidesOf(a).map(p => p.name.split(" ")[0]).join(", ")}</span>}
             </button>
           )
         })}

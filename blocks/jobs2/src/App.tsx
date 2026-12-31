@@ -31,6 +31,7 @@ type Person = {
 type Seat = {
   page: NotionPage; id: string; personId: string; areaId: string; role: string; state: string
   phase: Ph; days: string; notes: string; notified: boolean; takenOver: string
+  star: boolean; suggest: string; starNote: string
 }
 type Area = {
   page: NotionPage; id: string; name: string; sec: Sec; icon: string; tint: string; lead: string
@@ -112,6 +113,11 @@ export function App() {
   const hsnap1 = useQuerySubscription(hq1, { limit: 999 })
   const hsnap2 = useQuerySubscription(hq2, { limit: 999 })
   const hsnap3 = useQuerySubscription(hq3, { limit: 999 })
+  /* stars from every class: a lead's star on a seat, mapped to the person through their sign-up */
+  const stq = useMemo(() => seats.createQuery({ filter: { key: "star", checkbox: { equals: true } } }), [])
+  const apq = useMemo(() => participation.createQuery({ filter: { key: "person", relation: { isNotEmpty: true } } }), [])
+  const stsnap = useQuerySubscription(stq, { limit: 999 })
+  const apsnap = useQuerySubscription(apq, { limit: 2000 })
   const hItems = useMemo(() => { const seen = new Set<string>(); return [...hsnap1.items, ...hsnap2.items, ...hsnap3.items].filter(({ page }) => { const id = pageId(page); if (seen.has(id)) return false; seen.add(id); return true }) }, [hsnap1.items, hsnap2.items, hsnap3.items])
 
   const start = event?.start ? dayNum(event.start) : dayNum(todayIso())
@@ -166,7 +172,25 @@ export function App() {
   const meetArea = allAreas.find(a => a.name.toLowerCase().includes(MEETING)) ?? null
   const crewAreas = allAreas.filter(a => a !== meetArea)
   const AR = useMemo(() => new Map(allAreas.map(a => [a.id, a])), [allAreas])
-  const SOP = useMemo(() => new Map(osnap.items.map(({ page, data }) => [pageId(page), { page, title: text(data.getPropertyByKey("title")), checked: date(data.getPropertyByKey("checked")) }])), [osnap.items])
+  const SOP = useMemo(() => new Map(osnap.items.map(({ page, data }) => [pageId(page), { page, title: text(data.getPropertyByKey("title")), checked: date(data.getPropertyByKey("checked")),
+    guides: relIds(data.getPropertyByKey("guides")), questions: text(data.getPropertyByKey("questions")).split("\n").map(q => q.trim()).filter(Boolean), subs: relIds(data.getPropertyByKey("subs")) }])), [osnap.items])
+  const peopleOfPart = useMemo(() => new Map(apsnap.items.map(({ page, data }) => [pageId(page), relIds(data.getPropertyByKey("person"))[0] ?? ""])), [apsnap.items])
+  type StarRec = { areaId: string; suggest: string; note: string; eventId: string }
+  const starsByPeople = useMemo(() => {
+    const m = new Map<string, StarRec[]>()
+    for (const { data } of stsnap.items) {
+      const g = (k: string) => data.getPropertyByKey(k)
+      const ev = relIds(g("event"))[0] ?? ""
+      if (event && ev === event.id) continue
+      const pid = peopleOfPart.get(relIds(g("person"))[0] ?? "")
+      if (!pid) continue
+      const r = { areaId: relIds(g("area"))[0] ?? "", suggest: sel(g("suggest")), note: text(g("starNote")), eventId: ev }
+      m.set(pid, [...(m.get(pid) ?? []), r])
+    }
+    return m
+  }, [stsnap.items, peopleOfPart, event?.id])
+  /* reflection form for crew leads (not sent by the board: the link is only copied) */
+  const REFLECT_FORM = "https://tally.so/r/ArxyYW"
 
   /* ---------- seats ---------- */
   const seatAll: Seat[] = useMemo(() => !sq ? [] : ssnap.items.map(({ page, data }) => {
@@ -175,6 +199,7 @@ export function App() {
       page, id: pageId(page), personId: relIds(g("person"))[0] ?? "", areaId: relIds(g("area"))[0] ?? "",
       role: sel(g("role")) || "Helper", state: sel(g("state")) || "Preset", phase: PH_FROM[sel(g("phase"))] ?? "dur",
       days: text(g("days")).trim(), notes: text(g("notes")), notified: chk(g("notified")), takenOver: relIds(g("takenOver"))[0] ?? "",
+      star: chk(g("star")), suggest: sel(g("suggest")), starNote: text(g("starNote")),
     }
   }), [ssnap.items, sq])
   const liveSeat = (s: Seat) => s.state !== "Declined" && s.state !== "Swapped"
@@ -267,6 +292,10 @@ export function App() {
     return true
   }
   const st = (name: string) => ({ type: "select", select: { name } })
+  const toggleStar = (sx: Seat) => void run(async () => { await W(sx.page, { star: { type: "checkbox", checkbox: !sx.star } }) })
+  const setSuggest = (sx: Seat, v: string) => void run(async () => { await W(sx.page, { suggest: v ? st(v) : { type: "select", select: null } }) })
+  const setStarNote = (sx: Seat, v: string) => void run(async () => { await W(sx.page, { starNote: { type: "rich_text", richText: v ? [{ plainText: v }] : [] } }) })
+  const pastStars = (p: Person) => starsByPeople.get(p.personId) ?? []
   const title = (pname: string, aname: string) => ({ type: "title", title: [{ plainText: `${pname} — ${aname}` }] })
   const areaRel = (a: Area) => ({ type: "relation", relation: [{ id: rawId(a.page) }] })
   async function addSeat(a: Area, p: Person, role: "Lead" | "Helper", opts: { phase?: Ph; days?: string; notes?: string } = {}) {
@@ -953,6 +982,12 @@ export function App() {
                 {s.role !== "Lead" && a !== meetArea && <button className="btn g" onClick={() => void makeLead(s)} style={{ minHeight: 26, padding: "2px 8px" }}>Make lead</button>}
                 {s.state === "Preset" && <button className="btn g" onClick={() => void confirm(s)} style={{ minHeight: 26, padding: "2px 8px" }}>Confirm</button>}
                 <button className="btn g" onClick={() => void takeOff(s)} style={{ minHeight: 26, padding: "2px 8px" }}>Remove</button></div>
+              {a !== meetArea && <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6, fontSize: 11.5, color: "#5d4f8a", paddingLeft: 2 }}>
+                <button className="btn g" aria-pressed={s.star} onClick={() => toggleStar(s)} style={{ minHeight: 26, padding: "2px 8px", color: s.star ? "#b7791f" : undefined }} title="An excellent job this class (seen by leads and guides)">{s.star ? "★ Starred" : "☆ Star"}</button>
+                {s.star && <select value={s.suggest} onChange={e => setSuggest(s, e.target.value)} aria-label="Suggest next time" style={{ font: "inherit", fontSize: 12, padding: "3px 6px", border: "1px solid #d6ccf2", borderRadius: 6 }}>
+                  <option value="">next time…</option><option>Guide</option><option>Helper</option><option>Lead</option></select>}
+                {s.star && <input defaultValue={s.starNote} placeholder="what they did well" onBlur={e => { if (e.target.value !== s.starNote) setStarNote(s, e.target.value) }} style={{ flex: "1 1 120px", font: "inherit", fontSize: 12, padding: "3px 6px", border: "1px solid #d6ccf2", borderRadius: 6, minWidth: 0 }} />}
+              </div>}
               {s.phase === phase && !ISO_DAY.test(s.days) && a !== meetArea && <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11.5, color: "#5d4f8a", paddingLeft: 2 }}>Move to
                 <select value="" onChange={e => { if (e.target.value) void place(p.id, e.target.value, s.id, "help", null) }} aria-label={`Move ${p.name} from ${a.name} to another team`} style={{ font: "inherit", fontSize: 12, padding: "3px 6px", border: "1px solid #d6ccf2", borderRadius: 6, flex: 1, minWidth: 0 }}>
                   <option value="">choose a team…</option>{teamsNow.filter(t => t.id !== a.id).map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
@@ -962,6 +997,10 @@ export function App() {
         })}
         <div style={{ fontSize: 11, fontWeight: 700, color: "#5b2bc4", textTransform: "uppercase", letterSpacing: ".04em" }}>Usually serves</div>
         {usualText(p).length ? usualText(p).map(u => <div key={u} style={{ fontSize: 12 }}>{u}</div>) : <div style={{ fontSize: 12, color: "#5d4f8a" }}>{p.first ? "First time at a class" : "Not recorded on their People page"}</div>}
+        {pastStars(p).length > 0 && <>
+          <div style={{ fontSize: 11, fontWeight: 700, color: "#b7791f", textTransform: "uppercase", letterSpacing: ".04em" }}>★ Stars from earlier classes</div>
+          {pastStars(p).map((r, i) => <div key={i} style={{ fontSize: 12 }}>{AR.get(r.areaId)?.name ?? "a crew"}{r.suggest ? ` · suggested as ${r.suggest.toLowerCase()}` : ""}{r.note ? ` · ${r.note}` : ""}</div>)}
+        </>}
       </section>
     )
   }
@@ -982,6 +1021,15 @@ export function App() {
     })
     const lowDays = cover.filter(c => c.low).map(c => dshort(c.d))
     const sop = a.sopIds.map(id => SOP.get(id)).find(Boolean)
+    const here = [...P.values()].filter(x => !gone(x.status))
+    const guideIds = new Set<string>(); a.sopIds.forEach(id => { const o = SOP.get(id); o?.guides.forEach(g => guideIds.add(g)); o?.subs.forEach(x => SOP.get(x)?.guides.forEach(g => guideIds.add(g))) })
+    const guidesHere = here.filter(x => x.personId && guideIds.has(x.personId))
+    const starred = here.map(x => ({ x, recs: pastStars(x).filter(r => r.areaId === a.id) })).filter(o => o.recs.length > 0)
+    const leadSeat = mem.find(s => s.role === "Lead")
+    const reflectLink = leadSeat && sop && sop.questions.length ? REFLECT_FORM + "?" + new URLSearchParams({
+      lead: first(P.get(leadSeat.personId)?.name ?? ""), crew: a.name, sop: sop.title, class: event?.name ?? "",
+      ...Object.fromEntries(sop.questions.slice(0, 4).map((q, i) => ["q" + (i + 1), q])),
+    }).toString() : ""
     const subject = `${event?.name} — your service: ${a.name}`
     const draftedN = mem.filter(s => drafted.has(s.personId + "|" + subject)).length
     const allDrafted = mem.length > 0 && draftedN === mem.length
@@ -1057,6 +1105,19 @@ export function App() {
                 </>}
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 12, minWidth: 0 }}>
+                <section className="zi" style={{ border: "1.5px solid #cfe0ff", borderRadius: 12, padding: "11px 12px", background: "#f5f9ff", display: "flex", flexDirection: "column", gap: 6, animationDelay: "100ms" }}>
+                  <div className="zh" style={{ color: "#1d4fb8" }}>Guides here this class</div>
+                  {guidesHere.length ? guidesHere.map(x => <div key={x.id} style={{ fontSize: 12.5 }}>{x.name}{jobsOf(x.id).length ? " · serving" : " · free to guide"}</div>)
+                    : <div style={{ fontSize: 12, color: "#5d4f8a" }}>No guide for this crew is here. Add guides on the SOP.</div>}
+                  {starred.length > 0 && <>
+                    <div className="zh" style={{ color: "#b7791f", marginTop: 4 }}>★ Starred here before</div>
+                    {starred.map(({ x, recs }) => { const sug = recs.map(r => r.suggest).find(Boolean); return <div key={x.id} style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12.5 }}>
+                      <span style={{ flex: 1, minWidth: 0 }}>{x.name}{sug ? ` · suggested as ${sug.toLowerCase()}` : ""}{jobsOf(x.id).length ? "" : " · no job yet"}</span>
+                      {!mem.some(s => s.personId === x.id) && <button className="btn g np" onClick={() => void place(x.id, a.id, null)} style={{ minHeight: 26, padding: "2px 8px" }}>Add</button>}
+                    </div> })}
+                  </>}
+                  {reflectLink && <button className="btn g np" onClick={() => { try { void navigator.clipboard.writeText(reflectLink) } catch { /* ignore */ } setCopied("reflect-" + a.id) }} style={{ minHeight: 28, alignSelf: "flex-start" }} title="Copies the lead's personal after-class reflection link. Nothing is sent.">{copied === "reflect-" + a.id ? "Copied" : "Copy lead reflection link"}</button>}
+                </section>
                 <section className="zi" style={{ border: "1.5px solid #d8cdfb", borderRadius: 12, padding: "11px 12px", background: "#faf8ff", display: "flex", flexDirection: "column", gap: 7, animationDelay: "120ms" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 8 }}><b style={{ fontSize: 14, flex: 1 }}>SOP · {a.name}</b><span className={sop?.checked ? "chip c-ok" : "chip c-need"}>{!sop ? "no SOP linked" : sop.checked ? `checked ${fmt(rel(sop.checked))}` : "not checked yet"}</span></div>
                   <div style={{ fontSize: 11.5, color: "#5d4f8a" }}>{sop ? `${sop.title} · sent with every confirmation for this team` : "Link one in Service Areas → “SOP / job description”."}</div>

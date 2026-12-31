@@ -594,7 +594,8 @@
           "event": "Event",
           "status": "Status",
           "arrival": "Arrival Date",
-          "departure": "Departure Date"
+          "departure": "Departure Date",
+          "person": "Person"
         }
       },
       {
@@ -631,7 +632,8 @@
           "language": "Language",
           "status": "Status",
           "translations": "Translations",
-          "subs": "Sub-SOPs"
+          "subs": "Sub-SOPs",
+          "guides": "Guides"
         }
       },
       {
@@ -756,7 +758,8 @@
           "event": "Event",
           "status": "Status",
           "arrival": "Arrival Date",
-          "departure": "Departure Date"
+          "departure": "Departure Date",
+          "person": "Person"
         }
       },
       {
@@ -793,7 +796,8 @@
           "language": "Language",
           "status": "Status",
           "translations": "Translations",
-          "subs": "Sub-SOPs"
+          "subs": "Sub-SOPs",
+          "guides": "Guides"
         }
       },
       {
@@ -868,7 +872,10 @@
           "days": "Days",
           "notes": "Notes",
           "notified": "Notified",
-          "takenOver": "Taken over by"
+          "takenOver": "Taken over by",
+          "star": "Star",
+          "suggest": "Suggest next time",
+          "starNote": "Star note"
         }
       },
       {
@@ -894,7 +901,10 @@
         "data_source_id": "6cc07e73-fce0-828c-8886-871e0b84daf0",
         "properties": {
           "title": "SOP Title",
-          "checked": "Last checked"
+          "checked": "Last checked",
+          "guides": "Guides",
+          "questions": "Lead questions",
+          "subs": "Sub-SOPs"
         }
       },
       {

@@ -86,3 +86,10 @@ button.sop { border: 0; cursor: pointer; margin-right: 8px; }
 .az button:hover { background: #f3effd; color: var(--ink); }
 .az button.on { background: var(--sel-bg); border-color: var(--sel-fg, #6b4fd8); color: var(--sel-fg, #6b4fd8); }
 .sugg.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); max-height: none; }
+
+/* guides */
+.guides { list-style: none; padding: 0; margin: 4px 0 10px; display: flex; flex-direction: column; gap: 6px; }
+.guides li { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.guides small { font-weight: 400; color: var(--ink-2); }
+.dot.g { background: #dbe8ff; color: #1d4fb8; }
+.tile .tg { font-size: 12px; color: #1d4fb8; font-weight: 600; }

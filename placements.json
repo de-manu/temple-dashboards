@@ -63,6 +63,70 @@
     "rebind": true
   },
   {
+    "key": "signups",
+    "bindings": [
+      {
+        "key": "events",
+        "data_source_id": "58f07e73-fce0-83b9-b74d-870e26274e62",
+        "properties": {
+          "title": "SGF Classes",
+          "dates": "Dates"
+        }
+      },
+      {
+        "key": "participation",
+        "data_source_id": "96607e73-fce0-83ed-9b34-87e23d73ad89",
+        "properties": {
+          "name": "Name",
+          "event": "Event",
+          "status": "Status",
+          "regType": "Registration Type",
+          "arrival": "Arrival Date",
+          "departure": "Departure Date",
+          "datesTbd": "Dates to be delivered",
+          "lodging": "Lodging",
+          "meals": "Meals",
+          "banquets": "CHR-Banquets",
+          "waiver": "Liability Waiver",
+          "fit": "Fit to Serve Confirmation",
+          "firstTimer": "First Timer",
+          "volunteering": "Volunteering",
+          "intake": "Intake channel",
+          "comments": "Comments",
+          "diet": "Diet notes",
+          "room": "Room Assigned",
+          "email": "Email",
+          "phone": "Phone",
+          "person": "Person"
+        }
+      },
+      {
+        "key": "people",
+        "data_source_id": "73507e73-fce0-82e9-860a-0767cd84b22a",
+        "properties": {
+          "name": "First, Last Name",
+          "email": "Email",
+          "phone": "Phone"
+        }
+      },
+      {
+        "key": "feedback",
+        "data_source_id": "43a07e73-fce0-81fe-ae1e-000bad2c66d2",
+        "properties": {
+          "title": "Name",
+          "dashboard": "Dashboard",
+          "kind": "Kind",
+          "feedback": "Feedback",
+          "status": "Triage status",
+          "submitted": "Submitted at"
+        }
+      }
+    ],
+    "rebind": true,
+    "instance": "signups-page",
+    "note": "signups board as a full custom page (the embedded one is kept until this is checked)"
+  },
+  {
     "key": "rooms",
     "target": "43207e73fce081f490c0e64a3355463b",
     "bindings": [
@@ -284,6 +348,89 @@
     "rebind": true
   },
   {
+    "key": "lobby",
+    "bindings": [
+      {
+        "key": "events",
+        "data_source_id": "58f07e73-fce0-83b9-b74d-870e26274e62",
+        "properties": {
+          "title": "SGF Classes",
+          "dates": "Dates"
+        }
+      },
+      {
+        "key": "participation",
+        "data_source_id": "96607e73-fce0-83ed-9b34-87e23d73ad89",
+        "properties": {
+          "name": "Name",
+          "event": "Event",
+          "status": "Status",
+          "regType": "Registration Type",
+          "arrival": "Arrival Date",
+          "departure": "Departure Date",
+          "arrived": "Arrived",
+          "arrivedAt": "Arrived at",
+          "lodging": "Lodging",
+          "room": "Room Assigned",
+          "comments": "Comments",
+          "notes": "Availability Notes",
+          "phone": "Phone",
+          "waiver": "Liability Waiver",
+          "person": "Person",
+          "intake": "Intake channel",
+          "meals": "Meals"
+        }
+      },
+      {
+        "key": "rooms",
+        "data_source_id": "c9107e73-fce0-8379-affc-078513704889",
+        "properties": {
+          "title": "Floor-Room-Occupancy"
+        }
+      },
+      {
+        "key": "feedback",
+        "data_source_id": "43a07e73-fce0-81fe-ae1e-000bad2c66d2",
+        "properties": {
+          "title": "Name",
+          "dashboard": "Dashboard",
+          "kind": "Kind",
+          "feedback": "Feedback",
+          "status": "Triage status",
+          "submitted": "Submitted at"
+        }
+      },
+      {
+        "key": "people",
+        "data_source_id": "73507e73-fce0-82e9-860a-0767cd84b22a",
+        "properties": {
+          "name": "First, Last Name",
+          "email": "Email",
+          "phone": "Phone"
+        }
+      },
+      {
+        "key": "intake",
+        "data_source_id": "d7812d81-5204-4146-b013-fd441a3a7014",
+        "properties": {
+          "title": "Name-Event",
+          "name": "Name",
+          "phone": "Phone Number",
+          "email": "Email",
+          "departure": "Departure Date",
+          "event": "Event",
+          "subType": "Submission Type",
+          "status": "Import Status",
+          "importedTo": "Imported to",
+          "added": "Added to Event"
+        }
+      }
+    ],
+    "rebind": true,
+    "instance": "lobby-page",
+    "note": "lobby board as a full custom page (the embedded one is kept until this is checked)"
+  },
+  {
     "key": "outreach",
     "target": "43207e73fce08165807ee7a3b6936ce6",
     "bindings": [
@@ -337,6 +484,62 @@
       }
     ],
     "rebind": true
+  },
+  {
+    "key": "outreach",
+    "bindings": [
+      {
+        "key": "events",
+        "data_source_id": "58f07e73-fce0-83b9-b74d-870e26274e62",
+        "properties": {
+          "title": "SGF Classes",
+          "dates": "Dates"
+        }
+      },
+      {
+        "key": "participation",
+        "data_source_id": "96607e73-fce0-83ed-9b34-87e23d73ad89",
+        "properties": {
+          "name": "Name",
+          "event": "Event",
+          "status": "Status",
+          "regType": "Registration Type",
+          "person": "Person",
+          "email": "Email",
+          "phone": "Phone"
+        }
+      },
+      {
+        "key": "mailings",
+        "data_source_id": "43207e73-fce0-812b-8060-000b92439b73",
+        "properties": {
+          "subject": "Subject",
+          "body": "Body",
+          "status": "Status",
+          "letterType": "Letter type",
+          "language": "Language",
+          "audience": "Audience",
+          "pool": "Pool",
+          "event": "Event",
+          "recipients": "Recipients"
+        }
+      },
+      {
+        "key": "feedback",
+        "data_source_id": "43a07e73-fce0-81fe-ae1e-000bad2c66d2",
+        "properties": {
+          "title": "Name",
+          "dashboard": "Dashboard",
+          "kind": "Kind",
+          "feedback": "Feedback",
+          "status": "Triage status",
+          "submitted": "Submitted at"
+        }
+      }
+    ],
+    "rebind": true,
+    "instance": "outreach-page",
+    "note": "outreach board as a full custom page (the embedded one is kept until this is checked)"
   },
   {
     "key": "overview",
@@ -414,6 +617,84 @@
       }
     ],
     "rebind": true
+  },
+  {
+    "key": "overview",
+    "bindings": [
+      {
+        "key": "events",
+        "data_source_id": "58f07e73-fce0-83b9-b74d-870e26274e62",
+        "properties": {
+          "title": "SGF Classes",
+          "dates": "Dates"
+        }
+      },
+      {
+        "key": "participation",
+        "data_source_id": "96607e73-fce0-83ed-9b34-87e23d73ad89",
+        "properties": {
+          "name": "Name",
+          "event": "Event",
+          "status": "Status",
+          "regType": "Registration Type",
+          "arrival": "Arrival Date",
+          "departure": "Departure Date",
+          "datesTbd": "Dates to be delivered",
+          "lodging": "Lodging",
+          "meals": "Meals",
+          "banquets": "CHR-Banquets",
+          "room": "Room Assigned",
+          "firstTimer": "First Timer",
+          "waiver": "Liability Waiver",
+          "volunteering": "Volunteering"
+        }
+      },
+      {
+        "key": "seats",
+        "data_source_id": "43107e73-fce0-81d2-b869-000b30fa1f7a",
+        "properties": {
+          "event": "Event",
+          "area": "Service area",
+          "role": "Role",
+          "state": "State"
+        }
+      },
+      {
+        "key": "areas",
+        "data_source_id": "410312d2-bfc6-4320-bf0a-2beb9ffa2b15",
+        "properties": {
+          "name": "Area",
+          "active": "Active",
+          "need": "Typical helpers needed",
+          "min": "Min helpers"
+        }
+      },
+      {
+        "key": "rooms",
+        "data_source_id": "c9107e73-fce0-8379-affc-078513704889",
+        "properties": {
+          "title": "Floor-Room-Occupancy",
+          "roomType": "Room Type",
+          "beds": "Beds",
+          "notAvailable": "Not Available"
+        }
+      },
+      {
+        "key": "feedback",
+        "data_source_id": "43a07e73-fce0-81fe-ae1e-000bad2c66d2",
+        "properties": {
+          "title": "Name",
+          "dashboard": "Dashboard",
+          "kind": "Kind",
+          "feedback": "Feedback",
+          "status": "Triage status",
+          "submitted": "Submitted at"
+        }
+      }
+    ],
+    "rebind": true,
+    "instance": "overview-page",
+    "note": "overview board as a full custom page (the embedded one is kept until this is checked)"
   },
   {
     "key": "kitchen",
@@ -742,6 +1023,89 @@
     "rebind": true
   },
   {
+    "key": "letters",
+    "bindings": [
+      {
+        "key": "events",
+        "data_source_id": "58f07e73-fce0-83b9-b74d-870e26274e62",
+        "properties": {
+          "title": "SGF Classes",
+          "dates": "Dates"
+        }
+      },
+      {
+        "key": "plan",
+        "data_source_id": "43307e73-fce0-81d8-9d39-000be1fd73b8",
+        "properties": {
+          "title": "Step",
+          "event": "Event",
+          "letterType": "Letter type",
+          "week": "Prep week",
+          "timing": "Timing",
+          "sendDate": "Send date",
+          "audience": "Audience",
+          "template": "Template",
+          "status": "Status",
+          "notes": "Notes"
+        }
+      },
+      {
+        "key": "templates",
+        "data_source_id": "2e507e73-fce0-8392-b648-074226c809c0",
+        "properties": {
+          "title": "Template Name",
+          "subject": "Subject Line Template",
+          "preview": "Preview Text",
+          "active": "Active"
+        }
+      },
+      {
+        "key": "comms",
+        "data_source_id": "821f79b1-0c77-4579-b89a-62687089911e",
+        "properties": {
+          "title": "Subject",
+          "status": "Status",
+          "step": "Plan step",
+          "event": "Event",
+          "participation": "Participation",
+          "letterType": "Letter type",
+          "template": "Template",
+          "toEmail": "To email"
+        }
+      },
+      {
+        "key": "participation",
+        "data_source_id": "96607e73-fce0-83ed-9b34-87e23d73ad89",
+        "properties": {
+          "name": "Name",
+          "event": "Event",
+          "status": "Status",
+          "regType": "Registration Type",
+          "arrival": "Arrival Date",
+          "departure": "Departure Date",
+          "email": "Email",
+          "person": "Person",
+          "waitlist": "Waiting List"
+        }
+      },
+      {
+        "key": "feedback",
+        "data_source_id": "43a07e73-fce0-81fe-ae1e-000bad2c66d2",
+        "properties": {
+          "title": "Name",
+          "dashboard": "Dashboard",
+          "kind": "Kind",
+          "feedback": "Feedback",
+          "status": "Triage status",
+          "submitted": "Submitted at"
+        }
+      }
+    ],
+    "rebind": true,
+    "instance": "letters-page",
+    "note": "letters board as a full custom page (the embedded one is kept until this is checked)"
+  },
+  {
     "key": "crew",
     "bindings": [
       {
@@ -817,7 +1181,7 @@
     ],
     "rebind": true,
     "instance": "crew-page-test",
-    "note": "Test: Crew Board as a full custom page (no target = Notion creates a new custom page)",
+    "note": "Crew Board as a full custom page (replaces the embedded Crew Board)",
     "forceBind": 1,
     "definitionPages": [
       {
@@ -1521,8 +1885,7 @@
   },
   {
     "key": "prep",
-    "target": "44607e73fce0815e8086f539d73319c4",
-    "note": "Class Prep Timeline (12-week waterfall, read-only)",
+    "note": "Class Prep Timeline (12-week waterfall, read-only) as a full custom page",
     "rebind": true,
     "bindings": [
       {

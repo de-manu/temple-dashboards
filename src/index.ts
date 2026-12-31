@@ -242,7 +242,7 @@ worker.customBlock("jobs", {
 // Lobby desk: arrivals and departures for a day, one-tap check-in, who is where (lobby176).
 worker.customBlock("lobby", {
   name: "Lobby Desk",
-  description: "Arrivals and departures for one day, one-tap check-in, walk-ins (QR form or by hand), departure check and who is where",
+  description: "Arrivals and departures for one day, one-tap check-in, walk-ins and hotel guests (QR form or by hand), meals, departure check and who is where",
   icon: { type: "emoji", emoji: "🛎️" },
   path: "./blocks/lobby",
   command: "npx vite build",
@@ -278,6 +278,7 @@ worker.customBlock("lobby", {
         waiver: { name: "Liability Waiver", type: "checkbox" },
         person: { name: "Person", type: "relation" },
         intake: { name: "Intake channel", type: "select" },
+        meals: { name: "Meals", type: "multi_select" },
       },
     },
     people: { name: "People", description: "TOC- Students - Contact Manager: a walk-in guest is added here first", icon: { type: "emoji", emoji: "👤" },

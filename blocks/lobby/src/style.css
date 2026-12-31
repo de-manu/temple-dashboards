@@ -63,3 +63,12 @@ h3 { font-size: 12.5px; text-transform: uppercase; letter-spacing: .05em; color:
 .qrtext { display: flex; flex-direction: column; gap: 6px; color: #1d4fb8; flex: 1 1 180px; }
 .qrtext b { font-size: 24px; } .qrtext span { font-size: 16px; } .qrtext small { font-size: 13px; color: #4a6fc0; }
 .qra { display: flex; gap: 12px; align-items: center; margin-top: 8px; }
+/* meals and where they stay, on each card and in the add form */
+.meals, .wmeals { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+.meals small, .wmeals small, .stay small { font-size: 11px; font-weight: 700; color: var(--ink-2); text-transform: uppercase; letter-spacing: .04em; margin-right: 2px; }
+.wmeals { grid-column: 1 / -1; }
+.mchip { border: 1.5px solid #b9cdf5; background: #fff; color: #1d4fb8; border-radius: 999px; padding: 5px 12px; font-size: 14px; font-weight: 600; cursor: pointer; min-height: 36px; }
+.mchip.on { background: #e3edff; border-color: #1d4fb8; }
+.mnone { font-size: 12.5px; color: var(--ink-2); }
+.stay { display: flex; align-items: center; gap: 6px; margin-top: 6px; } .stay select, .wadd select { font-size: 14px; padding: 6px 8px; border: 1px solid #d6ccf2; border-radius: 8px; min-height: 36px; }
+.search li.pick { cursor: pointer; } .search li.pick:hover { background: #f5f9ff; }

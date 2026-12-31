@@ -232,7 +232,8 @@
           "phone": "Phone",
           "waiver": "Liability Waiver",
           "person": "Person",
-          "intake": "Intake channel"
+          "intake": "Intake channel",
+          "meals": "Meals"
         }
       },
       {

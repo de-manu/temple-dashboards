@@ -4,6 +4,7 @@ import { useQuerySubscription } from "@notionhq/custom-blocks/react"
 import { useMemo, useRef, useState } from "react"
 import qrcode from "qrcode-generator"
 import { date, fmtDate, pageId, relIds, sel, text, todayIso } from "../../shared/read"
+import { MEAL_OPTS, mealsProp } from "./meals"
 
 /* Walk-ins: guests who come to the lobby without having signed up.
    They sign in with the walk-in form (QR code below), or the desk adds them by hand.
@@ -20,7 +21,9 @@ const norm = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]
 const nowIso = () => new Date().toISOString()
 
 type Ev = { page: NotionPage; id: string; name: string }
-type Guest = { name: string; phone: string; email: string; until: string }
+type Guest = { name: string; phone: string; email: string; until: string; stay?: string; meals?: boolean[] }
+const STAYS = ["Hotel", "Airbnb / other", "Local home"]
+const blank = (): Guest => ({ name: "", phone: "", email: "", until: "", stay: "Hotel", meals: [false, false, false] })
 
 /* create the person in People, then their sign-up for this class, already arrived */
 async function addWalkIn(event: Ev, g: Guest): Promise<{ ok: true; page: NotionPage } | { ok: false; error: string }> {
@@ -35,13 +38,14 @@ async function addWalkIn(event: Ev, g: Guest): Promise<{ ok: true; page: NotionP
     event: { type: "relation", relation: [event.page] },
     status: { type: "select", select: { name: "Confirmed" } },
     regType: { type: "select", select: { name: "Guest" } },
-    lodging: { type: "select", select: { name: "Airbnb / other" } },
+    lodging: { type: "select", select: { name: g.stay || "Airbnb / other" } },
     intake: { type: "select", select: { name: "Walk-in" } },
     arrival: { type: "date", date: { start: todayIso() } },
     arrived: { type: "checkbox", checkbox: true },
     arrivedAt: { type: "date", date: { start: nowIso() } },
   }
   if (g.until) props.departure = { type: "date", date: { start: g.until } }
+  if (g.meals) props.meals = mealsProp(g.meals)
   const r = await createPage({ parent: participation, properties: props as never })
   if (r.status === "error") return { ok: false, error: r.error.message }
   return { ok: true, page: r.page }
@@ -64,7 +68,7 @@ export function WalkIns({ event, onMsg }: { event: Ev | null; onMsg: (tone: stri
   const isnap = useQuerySubscription(iq, { limit: 999 })
   const [busy, setBusy] = useState<string | null>(null)
   const [open, setOpen] = useState(false)
-  const [g, setG] = useState<Guest>({ name: "", phone: "", email: "", until: "" })
+  const [g, setG] = useState<Guest>(blank)
   const card = useRef<HTMLDivElement>(null)
 
   /* walk-in answers for this class that nobody has checked in yet */
@@ -95,7 +99,7 @@ export function WalkIns({ event, onMsg }: { event: Ev | null; onMsg: (tone: stri
     setBusy("hand")
     const r = await addWalkIn(event, g)
     setBusy(null)
-    if (r.ok) { onMsg("done", `${g.name.trim()} added as a walk-in guest and checked in.`); setG({ name: "", phone: "", email: "", until: "" }); setOpen(false) }
+    if (r.ok) { onMsg("done", `${g.name.trim()} added as a guest (${g.stay}) and checked in.`); setG(blank()); setOpen(false) }
     else onMsg("attn", `Could not add ${g.name.trim()}: ${r.error}`)
   }
   const printQr = async () => {
@@ -114,8 +118,8 @@ export function WalkIns({ event, onMsg }: { event: Ev | null; onMsg: (tone: stri
   return (
     <section className="walkins no-print">
       <div className="wh">
-        <h3>Walk-ins {waiting.length > 0 && <span className="pill p-wait">{waiting.length} waiting</span>}</h3>
-        <button className="btn" onClick={() => setOpen(o => !o)}>{open ? "Close" : "+ Add walk-in"}</button>
+        <h3>Walk-ins and hotel guests {waiting.length > 0 && <span className="pill p-wait">{waiting.length} waiting</span>}</h3>
+        <button className="btn" onClick={() => setOpen(o => !o)}>{open ? "Close" : "+ Add guest"}</button>
       </div>
       {isnap.status === "error" && <div className="msg attn">Could not load the walk-in answers: {isnap.error.message}</div>}
 
@@ -125,6 +129,9 @@ export function WalkIns({ event, onMsg }: { event: Ev | null; onMsg: (tone: stri
           <label>Cell phone<input inputMode="tel" value={g.phone} onChange={e => setG({ ...g, phone: e.target.value })} placeholder="+1 …" /></label>
           <label>Email (optional)<input inputMode="email" value={g.email} onChange={e => setG({ ...g, email: e.target.value })} /></label>
           <label>Staying until<input type="date" value={g.until} min={todayIso()} onChange={e => setG({ ...g, until: e.target.value })} /></label>
+          <label>Staying at<select value={g.stay} onChange={e => setG({ ...g, stay: e.target.value })}>{STAYS.map(x => <option key={x}>{x}</option>)}</select></label>
+          <div className="wmeals"><small>Meals at the Temple</small>{MEAL_OPTS.map(([short], i) => <button key={short} type="button" className={"mchip" + (g.meals?.[i] ? " on" : "")} aria-pressed={!!g.meals?.[i]}
+            onClick={() => { const m = [...(g.meals ?? [false, false, false])]; m[i] = !m[i]; setG({ ...g, meals: m }) }}>{g.meals?.[i] ? "✓ " : ""}{short}</button>)}</div>
           <button className="btn" disabled={busy === "hand"} onClick={() => void addByHand()}>{busy === "hand" ? "Adding…" : "Add and check in"}</button>
         </div>
       )}

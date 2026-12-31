@@ -3,7 +3,8 @@ import type { NotionPage } from "@notionhq/custom-blocks/pages"
 import { useQuerySubscription } from "@notionhq/custom-blocks/react"
 import { useMemo, useState } from "react"
 import { useEventPicker } from "../../shared/events"
-import { chk, date, fmtDate, gone, pageId, relIds, sel, text, todayIso } from "../../shared/read"
+import { chk, date, fmtDate, gone, multi, pageId, relIds, sel, text, todayIso } from "../../shared/read"
+import { MEAL_OPTS, mealsProp, takes } from "./meals"
 import { BoardHeader, FullscreenButton, printedStamp, tryPrint } from "../../shared/ui"
 import { WalkIns } from "./walkin"
 
@@ -17,8 +18,9 @@ const rooms = NotionDataSource.fromKey("rooms")
 type Person = {
   page: NotionPage; id: string; name: string; status: string; type: string
   arrival: string | null; departure: string | null; arrived: boolean; arrivedAt: string | null
-  roomIds: string[]; lodging: string; comments: string; notes: string; phone: string; waiver: boolean
+  roomIds: string[]; lodging: string; comments: string; notes: string; phone: string; waiver: boolean; meals: string[]
 }
+const LODGING = ["Temple", "Hotel", "Local home", "Airbnb / other"]
 const STATUSES = ["Pending", "Confirmed", "Waitlist", "Needs Follow-up", "Cancelled", "No-show"]
 const addDays = (iso: string, n: number) => { const d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10) }
 const nowIso = () => { const d = new Date(), z = -d.getTimezoneOffset(), s = z >= 0 ? "+" : "-", a = Math.abs(z)
@@ -40,7 +42,7 @@ export function App() {
     return {
       page, id: pageId(page), name: text(g("name")) || "(no name)", status: sel(g("status")) || "Pending", type: sel(g("regType")),
       arrival: date(g("arrival")), departure: date(g("departure")), arrived: chk(g("arrived")), arrivedAt: date(g("arrivedAt")),
-      roomIds: relIds(g("room")), lodging: sel(g("lodging")), comments: text(g("comments")), notes: text(g("notes")), phone: text(g("phone")), waiver: chk(g("waiver")),
+      roomIds: relIds(g("room")), lodging: sel(g("lodging")), comments: text(g("comments")), notes: text(g("notes")), phone: text(g("phone")), waiver: chk(g("waiver")), meals: multi(g("meals")),
     }
   }), [psnap.items, pq])
 
@@ -78,6 +80,10 @@ export function App() {
     return save(p, { departure: { type: "date", date: start ? { start } : null } }, "departure date")
   }
   const setStatus = (p: Person, s: string) => save(p, { status: { type: "select", select: { name: s } } }, "status")
+  /* meals: one tap turns a meal on or off; with none ticked the sign-up says "No Meals" (counts for the kitchen) */
+  const toggleMeal = (p: Person, i: number) => { const on = takes(p.meals); on[i] = !on[i]; return save(p, { meals: mealsProp(on) }, `meals (${MEAL_OPTS.filter((_, j) => on[j]).map(m => m[0]).join(", ") || "none"})`) }
+  const setLodging = (p: Person, v: string) => save(p, { lodging: { type: "select", select: v ? { name: v } : null } }, "where they stay")
+  const [picked, setPicked] = useState<string | null>(null)
 
   const [stamp, setStamp] = useState(printedStamp())
   const doPrint = () => { setStamp(printedStamp()); setTimeout(() => tryPrint(() => setMsg({ tone: "wait", text: "Could not make the PDF here. Try again, or use Notion's page menu › Export." })), 50) }
@@ -102,6 +108,15 @@ export function App() {
             <input type="date" value={p.departure?.slice(0, 10) ?? ""} onChange={e => void setDep(p, e.target.value)} aria-label={`Departure date for ${p.name}`} />
           </label>
         </div>
+        {!gone(p.status) && <div className="meals no-print" role="group" aria-label={`Meals for ${p.name}`}>
+          <small>Meals</small>
+          {MEAL_OPTS.map(([short], i) => { const on = takes(p.meals)[i]; return <button key={short} className={"mchip" + (on ? " on" : "")} aria-pressed={on} onClick={() => void toggleMeal(p, i)}>{on ? "✓ " : ""}{short}</button> })}
+          {!takes(p.meals).some(Boolean) && <span className="mnone">{p.meals.length ? "no meals" : "not chosen yet"}</span>}
+        </div>}
+        {!room(p) && !gone(p.status) && <label className="stay no-print"><small>Staying at</small>
+          <select value={p.lodging} onChange={e => void setLodging(p, e.target.value)} aria-label={`Where ${p.name} stays`}>
+            <option value="">not set</option>{LODGING.map(l => <option key={l}>{l}</option>)}
+          </select></label>}
         {noRoom && <div className="alert">! No room yet — please call the room lead before handing over a key.</div>}
         {!leaving && !p.waiver && !gone(p.status) && <div className="alert">! Liability waiver not signed — please have it signed at the desk, then tick “Liability Waiver” on their sign-up.</div>}
         {(p.notes || p.comments) && <div className="cn">{(p.notes || p.comments).slice(0, 160)}</div>}
@@ -128,8 +143,10 @@ export function App() {
       <div className="search no-print">
         <input placeholder="Who is where? Type a name" value={q} onChange={e => setQ(e.target.value)} aria-label="Find a person" />
         {found.length > 0 && (
-          <ul>{found.slice(0, 8).map(p => <li key={p.id}><b>{p.name}</b><span>{where(p)}</span><span className={`pill p-${cardTone(p)}`}>{p.arrived ? "here" : gone(p.status) ? p.status.toLowerCase() : `arrives ${fmtDate(p.arrival) || "?"}`}</span></li>)}</ul>
+          <ul>{found.slice(0, 8).map(p => <li key={p.id} className="pick" role="button" tabIndex={0} onClick={() => setPicked(x => x === p.id ? null : p.id)} onKeyDown={e => { if (e.key === "Enter") setPicked(x => x === p.id ? null : p.id) }}><b>{p.name}</b><span>{where(p)}</span><span className={`pill p-${cardTone(p)}`}>{p.arrived ? "here" : gone(p.status) ? p.status.toLowerCase() : `arrives ${fmtDate(p.arrival) || "?"}`}</span></li>)}</ul>
         )}
+        {found.length > 0 && <p className="hint">Tap a name to open their card: meals, departure date, status.</p>}
+        {picked && found.some(p => p.id === picked) && <div className="cards">{card(found.find(p => p.id === picked)!)}</div>}
         {q.trim().length > 1 && !found.length && <p className="hint">Nobody with that name is signed up for this class.</p>}
       </div>
 

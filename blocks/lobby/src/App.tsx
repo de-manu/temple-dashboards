@@ -7,7 +7,9 @@ import { chk, date, fmtDate, gone, pageId, relIds, sel, text, todayIso } from ".
 import { BoardHeader, FullscreenButton, printedStamp, tryPrint } from "../../shared/ui"
 
 /* Lobby desk board (lobby176): who arrives and leaves on a day, check-in with one tap,
-   fix a departure date, and find anyone's room. */
+   fix a departure date, and find anyone's room. People who should have arrived on an earlier day and are not
+   ticked Arrived stay at the top under "Late" until they arrive or are set to Cancelled / No-show.
+   Expected and late guests show their phone number, so the desk can call to check on them. */
 const participation = NotionDataSource.fromKey("participation")
 const rooms = NotionDataSource.fromKey("rooms")
 
@@ -93,6 +95,8 @@ export function App() {
         <div className="cf">
           <span><small>Room</small>{where(p)}</span>
           <span><small>Arrives</small>{fmtDate(p.arrival) || "?"}{timeOf(p.arrival) ? " " + timeOf(p.arrival) : ""}</span>
+          {/* the number is read from Notion when the board opens; it is never stored in the code or logs */}
+          {!leaving && !p.arrived && !gone(p.status) && <span><small>Phone</small>{p.phone ? <a className="link" href={`tel:${p.phone}`}>{p.phone}</a> : "none on file"}</span>}
           <label><small>Leaves · please check</small>
             <input type="date" value={p.departure?.slice(0, 10) ?? ""} onChange={e => void setDep(p, e.target.value)} aria-label={`Departure date for ${p.name}`} />
           </label>
@@ -108,7 +112,7 @@ export function App() {
           <select value={p.status} onChange={e => void setStatus(p, e.target.value)} aria-label={`Status for ${p.name}`}>
             {STATUSES.map(s => <option key={s}>{s}</option>)}
           </select>
-          {p.phone && <a className="link" href={`tel:${p.phone}`}>Call</a>}
+          {p.phone && (leaving || p.arrived) && <a className="link" href={`tel:${p.phone}`}>Call</a>}
         </div>
       </div>
     )

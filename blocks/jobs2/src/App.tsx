@@ -235,6 +235,12 @@ export function App() {
   const [msg, setMsg] = useState<{ tone: string; text: string } | null>(null)
   const [busy, setBusy] = useState(false)
   const [undo, setUndo] = useState<{ label: string; run: () => Promise<unknown> }[]>([])
+  /* people moved from service to guest on this board: kept per class on this device, so a later mistake is one tap to fix */
+  type Recent = { pid: string; name: string; to: string; prevType: string; prevVol: boolean; seats: { id: string; state: string }[]; at: string }
+  const recentKey = "jobs2.toGuest." + (event?.id ?? "")
+  const [recent, setRecent] = useState<Recent[]>([])
+  useEffect(() => { try { setRecent(JSON.parse(store.get(recentKey) ?? "[]")) } catch { setRecent([]) } }, [recentKey])
+  const saveRecent = (r: Recent[]) => { setRecent(r); store.set(recentKey, JSON.stringify(r.slice(0, 20))) }
   const [copied, setCopied] = useState<string | null>(null)
   const [swapTo, setSwapTo] = useState("")
   const ghost = useRef<HTMLDivElement | null>(null)
@@ -438,6 +444,36 @@ export function App() {
       setInsp(null)
     }
     push(`${v} (${first(p.name)})`, async () => { await W(p.page, { status: st(prev) }); for (const f of freed) await W(f.s.page, { state: st(f.state) }) })
+  })
+  /* signed up the wrong way: Service Program (or other) -> guest. Registration Type and Volunteering change on the sign-up;
+     their job seats are freed (Declined, nothing deleted). Undo and "Recently changed" put everything back. */
+  const toGuest = (p: Person, withVol: boolean) => run(async () => {
+    const prevType = p.type, prevVol = (p as Person & { _vol: boolean })._vol
+    const type = withVol ? "Guest - Volunteer" : "Guest"
+    const r = await p.page.updateByKey({ properties: { regType: st(type), volunteering: { type: "checkbox", checkbox: withVol } } as never })
+    if (r.status === "error") { fail("change to guest", r.error); return }
+    const freed: { s: Seat; state: string }[] = []
+    for (const sx of seatList.filter(x => x.personId === p.id)) if (await upd(sx, { state: st("Declined") }, "free the seats")) freed.push({ s: sx, state: sx.state })
+    const label = withVol ? "guest who volunteers" : "guest only"
+    const restore = async () => {
+      await W(p.page, { regType: prevType ? st(prevType) : { type: "select", select: null }, volunteering: { type: "checkbox", checkbox: prevVol } })
+      for (const f of freed) await W(f.s.page, { state: st(f.state) })
+    }
+    push(`${first(p.name)} → ${label}`, async () => { await restore(); saveRecentRemove(p.id) })
+    saveRecent([{ pid: p.id, name: p.name, to: label, prevType, prevVol, seats: freed.map(f => ({ id: f.s.id, state: f.state })), at: new Date().toISOString() }, ...recent.filter(x => x.pid !== p.id)])
+    setInsp(null)
+    setMsg({ tone: "info", text: `${p.name} is now a ${label}. ${freed.length} job seat${freed.length === 1 ? "" : "s"} freed (kept as Declined, nothing deleted). Undo, or "Recently changed" below, puts it back.` })
+  })
+  const saveRecentRemove = (pid: string) => setRecent(cur => { const n = cur.filter(x => x.pid !== pid); store.set(recentKey, JSON.stringify(n)); return n })
+  const restoreRecent = (rc: Recent) => run(async () => {
+    const p = P.get(rc.pid)
+    if (!p) { setMsg({ tone: "attn", text: `Could not find ${rc.name}'s sign-up for this class any more.` }); return }
+    const r = await p.page.updateByKey({ properties: { regType: rc.prevType ? st(rc.prevType) : { type: "select", select: null }, volunteering: { type: "checkbox", checkbox: rc.prevVol } } as never })
+    if (r.status === "error") { fail("put the status back", r.error); return }
+    let back = 0
+    for (const sv of rc.seats) { const sx = seatAll.find(x => x.id === sv.id); if (sx && await upd(sx, { state: st(sv.state) }, "put the seat back")) back++ }
+    saveRecentRemove(rc.pid)
+    setMsg({ tone: "done", text: `${rc.name} is back as ${rc.prevType || "before"}${back ? `, with ${back} job seat${back === 1 ? "" : "s"}` : ""}.` })
   })
   const handOver = (p: Person, toId: string) => run(async () => {
     const to = P.get(toId); if (!to) return
@@ -937,6 +973,14 @@ export function App() {
       {pcPop && !dragging && P.get(pcPop.pid) && (
         <span className="pop pfix" aria-hidden="true" style={{ left: Math.max(8, pcPop.x - 248), top: Math.max(8, Math.min(pcPop.y, window.innerHeight - 220)) }}>
           {popFor(P.get(pcPop.pid)!).map((l, i) => <span key={i} className={l[0]}>{l[0] === "hi" && <i className="dt" style={{ background: l[2] ?? "transparent" }} />}{l[1]}</span>)}</span>)}
+      {recent.length > 0 && <section className="no-print" style={{ marginTop: 12, border: "1.5px solid #cfe0ff", borderRadius: 12, padding: "9px 12px", background: "#f5f9ff", display: "flex", flexDirection: "column", gap: 5 }}>
+        <div style={{ fontSize: 11, fontWeight: 700, color: "#1d4fb8", textTransform: "uppercase", letterSpacing: ".04em" }}>Recently changed to guest</div>
+        {recent.map(rc => <div key={rc.pid} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12.5 }}>
+          <span style={{ flex: 1, minWidth: 0 }}><b>{rc.name}</b> · {rc.to} (was {rc.prevType || "no type"}){rc.seats.length ? ` · ${rc.seats.length} seat${rc.seats.length === 1 ? "" : "s"} freed` : ""}</span>
+          <button className="btn g" disabled={busy} onClick={() => void restoreRecent(rc)} style={{ minHeight: 26, padding: "2px 8px" }}>Put back</button>
+          <button className="btn g" onClick={() => saveRecentRemove(rc.pid)} style={{ minHeight: 26, padding: "2px 8px" }} title="Remove from this list (keeps the change)">Keep</button>
+        </div>)}
+      </section>}
       {undo.length > 0 && !busy && <div className="toast no-print" role="status">{undo[undo.length - 1].label} <button onClick={() => void doUndo()}>Undo</button></div>}
     </div>
   )
@@ -966,6 +1010,11 @@ export function App() {
             {["Confirmed", "Pending", "Needs Follow-up", "Waitlist"].map(o => <option key={o}>{o}</option>)}
             <option value="Cancelled">Cancelled · frees all seats</option><option value="No-show">No-show · frees all seats</option>
           </select></label>
+        {p.tag !== "V" && <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6, fontSize: 11.5, color: "#1d4fb8", background: "#eef4ff", padding: "5px 7px", borderRadius: 8 }}>
+          <span style={{ flex: "1 1 100%" }}>Signed up the wrong way? Change to guest (frees their job seats):</span>
+          <button className="btn g" disabled={busy} onClick={() => void toGuest(p, true)} style={{ minHeight: 26, padding: "2px 8px" }}>Guest who volunteers</button>
+          <button className="btn g" disabled={busy} onClick={() => void toGuest(p, false)} style={{ minHeight: 26, padding: "2px 8px" }}>Guest only</button>
+        </div>}
         {jobs.length > 0 && <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11.5, color: "#8a1257", background: "#fde6f2", padding: "5px 7px", borderRadius: 8 }}>Hand over to
           <select value={swapTo} onChange={e => setSwapTo(e.target.value)} style={{ flex: 1, font: "inherit", fontSize: 12, padding: "3px 6px", border: "1px solid #f3a6cf", borderRadius: 6, minWidth: 0 }}>
             <option value="">choose a person…</option>

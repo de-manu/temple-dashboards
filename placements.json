@@ -483,7 +483,8 @@
           "steps": "Steps source",
           "ingredients": "Ingredients",
           "archived": "Archived ",
-          "checked": "Labels checked"
+          "checked": "Labels checked",
+          "perTray": "Serves per tray"
         }
       },
       {
@@ -1426,7 +1427,8 @@
           "steps": "Steps source",
           "ingredients": "Ingredients",
           "archived": "Archived ",
-          "checked": "Labels checked"
+          "checked": "Labels checked",
+          "perTray": "Serves per tray"
         }
       },
       {

@@ -61,3 +61,8 @@ body { background: #f7f4ff; }
 .mrow span { font-size: 12px; color: var(--ink-2); } .mrow b { font-size: 14.5px; color: #1b2a52; } .mrow.t { border-color: #1d4fb8; } .mrow.past { opacity: .55; cursor: default; }
 .mmsg { display: flex; align-items: center; gap: 10px; font-size: 14px; background: #fff; border: 1px solid #cfe0ff; border-radius: 10px; padding: 6px 10px; }
 .mmsg button { border: 1.5px solid #b9cdf5; background: #eef4ff; color: #1d4fb8; border-radius: 8px; padding: 3px 10px; cursor: pointer; } .mmsg .x { margin-left: auto; border: none; background: none; font-size: 18px; }
+/* plates counter: prefilled, nudge with − / +, then Save */
+.pin { align-items: stretch; }
+.pin .nb { flex: 0 0 auto; min-width: 48px; min-height: 52px; border-radius: 12px; border: 1.5px solid #c9bdf0; background: #fff; color: #3d2a8a; font-size: 17px; font-weight: 800; cursor: pointer; }
+.pin input { min-width: 64px; }
+.psave { grid-column: 1 / -1; min-height: 48px; font-size: 16px; }

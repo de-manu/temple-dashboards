@@ -7,6 +7,7 @@ import { useEventPicker } from "../../shared/events"
 import { KitchenNav } from "../../shared/kitchennav"
 import { away, chk, dash, date, dayNum, gone, rt, multi, num, pageId, relIds, sel, store, text, todayIso } from "../../shared/read"
 import type { P } from "../../shared/read"
+import { TrayLine, type TrayLog } from "./trays"
 import { BoardHeader, FullscreenButton, printedStamp } from "../../shared/ui"
 
 /* Kitchen board (kitchen lead and cooks): one class's days, meals, dishes, amounts and leftovers.
@@ -31,13 +32,13 @@ type Day = {
   target: Record<MealKey, number | null>
   served: Record<MealKey, number | null>
 }
-type Dish = { page: NotionPage; id: string; name: string; course: string; dietary: string[]; checked: boolean; steps: string; ingredientIds: string[]; archived: boolean }
+type Dish = { page: NotionPage; id: string; name: string; course: string; dietary: string[]; checked: boolean; steps: string; ingredientIds: string[]; archived: boolean; perTray: number | null }
 type Lo = { page: NotionPage; id: string; label: string; dishId: string; dayId: string; meal: string; container: string; count: number; storage: string; status: string; serveAt: string }
 type RLine = { page: NotionPage; id: string; dishId: string; ingId: string; amount: number | null; unit: string; note: string }
 const CONTAINERS = ["Pot", "Half pan", "Full pan", "Bowl"]
 const STORAGE = ["Walk-in 1", "Walk-in 2", "Walk-in 3", "Fridge 4", "Fridge 5", "Fridge 6", "Fridge 7", "Freezer 1", "Freezer 2", "Freezer 3"]
 const code = (s: string) => s.startsWith("Walk-in") ? `W${s.slice(-1)}` : s.startsWith("Fridge") ? `F${s.slice(-1)}` : s.startsWith("Freezer") ? `Z${s.slice(-1)}` : s.slice(0, 2).toUpperCase()
-type Log = { dayId: string; dishId: string; ingId: string; meal: string; cooked: number | null; unit: string; people: number | null; left: number | null }
+type Log = { page: NotionPage; dayId: string; dishId: string; ingId: string; meal: string; cooked: number | null; unit: string; people: number | null; left: number | null }
 /* here = everyone in the temple or hotel that day (staff, servers, students); signed = took that meal on the form */
 type Count = { here: number; signed: number; target: number | null; cookFor: number; unset: number; elsewhere: number }
 
@@ -56,6 +57,7 @@ type KCtx = {
   dayItems: ReadonlyArray<{ data: { getPropertyByKey(k: string): P } }>
   los: Lo[]; lines: RLine[]; dayList: Day[]; eventPage: NotionPage | null
   ingList: { id: string; name: string }[]
+  logs: TrayLog[]
 }
 const Ctx = createContext<KCtx>({} as KCtx)
 type View = "day" | "week" | "recipes"
@@ -128,13 +130,13 @@ export function App() {
 
   const dishList: Dish[] = useMemo(() => xsnap.items.map(({ page, data }) => {
     const g = (k: string) => data.getPropertyByKey(k)
-    return { page, id: pageId(page), name: text(g("name")), course: sel(g("course")), dietary: multi(g("dietary")), checked: chk(g("checked")), steps: sel(g("steps")), ingredientIds: relIds(g("ingredients")), archived: chk(g("archived")) }
+    return { page, id: pageId(page), name: text(g("name")), course: sel(g("course")), dietary: multi(g("dietary")), checked: chk(g("checked")), steps: sel(g("steps")), ingredientIds: relIds(g("ingredients")), archived: chk(g("archived")), perTray: num(g("perTray")) }
   }), [xsnap.items])
   const dishById = useMemo(() => new Map(dishList.map(d => [d.id, d])), [dishList])
   const ingName = useMemo(() => new Map(isnap.items.map(({ page, data }) => [pageId(page), { name: text(data.getPropertyByKey("title")), unit: sel(data.getPropertyByKey("unit")) }])), [isnap.items])
-  const logs: Log[] = useMemo(() => lsnap.items.map(({ data }) => {
+  const logs: Log[] = useMemo(() => lsnap.items.map(({ page, data }) => {
     const g = (k: string) => data.getPropertyByKey(k)
-    return { dayId: relIds(g("day"))[0] ?? "", dishId: relIds(g("dish"))[0] ?? "", ingId: relIds(g("ingredient"))[0] ?? "", meal: sel(g("meal")), cooked: num(g("cooked")), unit: sel(g("unit")), people: num(g("people")), left: num(g("left")) }
+    return { page, dayId: relIds(g("day"))[0] ?? "", dishId: relIds(g("dish"))[0] ?? "", ingId: relIds(g("ingredient"))[0] ?? "", meal: sel(g("meal")), cooked: num(g("cooked")), unit: sel(g("unit")), people: num(g("people")), left: num(g("left")) }
   }), [lsnap.items])
 
   /* three numbers per meal: in the temple that day, signed up for the meal, and what the cook planned for.
@@ -209,7 +211,7 @@ export function App() {
   const chooser = people.filter(p => p.person).sort((a, b) => a.name.localeCompare(b.name))
   const ingList = useMemo(() => [...ingName.entries()].map(([id, v]) => ({ id, name: v.name })).sort((a, b) => a.name.localeCompare(b.name)), [ingName])
   const K: KCtx = { dishById, dishList, ingName, open, setDishes, setPeople, setProp, perPerson, newDish, setMsg, count, names, chooser, dayItems: dsnap.items,
-    los, lines, dayList, eventPage: event?.page ?? null, ingList }
+    los, lines, dayList, eventPage: event?.page ?? null, ingList, logs }
   const dishNames = (ids: string[]) => ids.map(id => dishById.get(id)?.name ?? "?").join(", ")
 
   return (
@@ -413,7 +415,7 @@ function PersonPick({ d, k, ids, label, multiple }: { d: Day; k: string; ids: st
 }
 
 function DishList({ d, meal, ids, cookFor, grouped, compact }: { d: Day; meal: MealKey; ids: string[]; cookFor: number; grouped: string[] | null; compact?: boolean }) {
-  const { dishById, dishList, ingName, open, setDishes, perPerson, newDish, lines } = useContext(Ctx)
+  const { dishById, dishList, ingName, open, setDishes, perPerson, newDish, lines, logs, setMsg } = useContext(Ctx)
   const [pick, setPick] = useState("")
   const [nn, setNn] = useState("")
   const [course, setCourse] = useState(meal === "lunch" ? "Main" : meal === "breakfast" ? "Breakfast hot" : "Supper")
@@ -433,6 +435,8 @@ function DishList({ d, meal, ids, cookFor, grouped, compact }: { d: Day; meal: M
           : x.steps ? <span className="pill p-wait">AI steps, check</span> : !compact ? <span className="pill p-attn">no steps yet</span> : null}
         <button className="x no-print" title="Take off this meal" aria-label={`Take ${x.name} off`} onClick={() => void setDishes(d, meal, ids.filter(i => i !== x.id))}>×</button>
       </div>
+      {!compact && <TrayLine dish={x} dayPage={d.page} dayId={d.id} dayDate={d.date} mealName={MEAL_NAME[meal]} cookFor={cookFor} served={d.served[meal]} logs={logs}
+        onMsg={(tone, text) => setMsg({ tone, text })} />}
       {!compact && (
         <ul className="amts">
           {lines.filter(l => l.dishId === x.id).map(l => (
@@ -473,7 +477,7 @@ function DishList({ d, meal, ids, cookFor, grouped, compact }: { d: Day; meal: M
 
 /* After the meal: plates served, and leftovers as containers in a fridge (one Leftovers row per container type) */
 function AfterMeal({ d, meal, cookFor }: { d: Day; meal: MealKey; cookFor: number }) {
-  const { dishById, setMsg, setProp, los, dayList, eventPage } = useContext(Ctx)
+  const { dishById, setMsg, setProp, los, dayList, eventPage, logs } = useContext(Ctx)
   const [openF, setOpenF] = useState(false)
   const key = `${meal}Served` as const
   const [plates, setPlates] = useState<string>(() => d.served[meal] == null ? "" : String(d.served[meal]))
@@ -496,6 +500,8 @@ function AfterMeal({ d, meal, cookFor }: { d: Day; meal: MealKey; cookFor: numbe
     const n = v === "" ? null : Math.max(0, Math.round(Number(v))); setPlates(n == null ? "" : String(n))
     if (n === d.served[meal]) return
     void setProp(d, { [key]: { type: "number", number: n } }, "plates served")
+    /* the tray rows of this meal keep the plates served, so each dish learns its real plates per tray */
+    for (const l of logs.filter(l => l.unit === "trays" && !l.ingId && l.dayId === d.id && l.meal === MEAL_NAME[meal])) void l.page.updateByKey({ properties: { people: { type: "number", number: n } } as never })
   }
   const nextNo = los.length + 1
   async function store1() {

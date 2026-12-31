@@ -163,7 +163,7 @@ function PlateStrip({ event, today, days: all, history, signedAt }: { event: str
     <section className="plates">
       <h3>Plates · {day.day === today ? "today" : fmtDate(day.day)}</h3>
       <div className="prow">{slots.map(m => <PlateTile key={m} d={day} slot={m} history={history} signedAt={signedAt} />)}</div>
-      <p className="phint">Signed up: took this meal on the form. Expected: sign-ups times the usual show-up rate for this kind of meal, from earlier plate counts. After each meal, type the plates used and press Save.</p>
+      <p className="phint">Signed up: took this meal on the form. Expected: sign-ups times the usual show-up rate for this kind of meal, from earlier plate counts. After each meal, adjust the number with − and + to the plates actually used, then press Save.</p>
     </section>
   )
 }
@@ -172,10 +172,13 @@ function PlateTile({ d, slot, history, signedAt }: { d: DayRow; slot: Slot; hist
   const { type, s } = signedAt(d, slot)
   const e = expect(s.total, type, history, d.day)
   const saved = d.served[slot]
-  const [val, setVal] = useState(saved == null ? "" : String(saved))
+  /* the counter starts on the best guess: the saved count, else Expected, else the sign-ups; staff only nudge it */
+  const guess = saved ?? e.value ?? s.total
+  const [val, setVal] = useState(String(guess))
   const [state, setState] = useState<"" | "saving" | "saved" | "error">("")
   const [err, setErr] = useState("")
-  useEffect(() => { setVal(saved == null ? "" : String(saved)) }, [saved, d.id])
+  useEffect(() => { setVal(String(guess)) }, [saved, d.id, guess])
+  const nudge = (by: number) => { setVal(v => String(Math.max(0, Math.min(999, (v === "" ? guess : Number(v)) + by)))); setState("") }
   const save = async () => {
     const n = val === "" ? null : Number(val)
     if (n != null && (!Number.isFinite(n) || n > 999)) { setState("error"); setErr("Type a number from 0 to 999."); return }
@@ -198,11 +201,15 @@ function PlateTile({ d, slot, history, signedAt }: { d: DayRow; slot: Slot; hist
         <small>{e.last ? `last time ${e.last.served} plates (${fmtDate(e.last.day)})` : "no plate counts yet"}{e.rate != null ? ` · usually ${Math.round(e.rate * 100)}% come` : ""}</small></div>
       <div className="pn ps"><span>Plates served</span>
         <div className="pin">
-          <input inputMode="numeric" pattern="[0-9]*" value={val} placeholder="tap" aria-label={`${type} plates served`}
+          <button className="nb" onClick={() => nudge(-5)} aria-label="5 fewer">−5</button>
+          <button className="nb" onClick={() => nudge(-1)} aria-label="1 fewer">−1</button>
+          <input inputMode="numeric" pattern="[0-9]*" value={val} aria-label={`${type} plates served`}
             onChange={x => { setVal(x.target.value.replace(/[^0-9]/g, "").slice(0, 3)); setState("") }} onKeyDown={x => { if (x.key === "Enter") void save() }} />
-          <button className="btn" disabled={state === "saving" || val === (saved == null ? "" : String(saved))} onClick={() => void save()}>{state === "saving" ? "Saving…" : "Save"}</button>
+          <button className="nb" onClick={() => nudge(1)} aria-label="1 more">+1</button>
+          <button className="nb" onClick={() => nudge(5)} aria-label="5 more">+5</button>
         </div>
-        <small className={state === "error" ? "perr" : ""}>{state === "saved" ? "Saved" : state === "error" ? err : saved != null ? `${saved} saved` : " "}</small>
+        <button className="btn psave" disabled={state === "saving" || (saved != null && val === String(saved))} onClick={() => void save()}>{state === "saving" ? "Saving…" : saved == null ? `Save ${val || 0} plates` : val === String(saved) ? "Saved" : `Save ${val || 0} plates`}</button>
+        <small className={state === "error" ? "perr" : ""}>{state === "saved" ? "Saved" : state === "error" ? err : saved != null ? `${saved} saved` : `filled in from ${e.value != null ? "Expected" : "the sign-ups"}: adjust, then Save`}</small>
       </div>
     </div>
   )

@@ -165,3 +165,14 @@ body.pdf-mode .n.tgt input { color: var(--ink); }
 .addline { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; list-style: none; }
 .addline select, .addline input { min-height: 36px; border-radius: 8px; border: 1px solid #d6ccf2; padding: 0 6px; font-size: 13px; }
 .addline input { width: 70px; }
+/* cooking for: keep the number readable between − and + */
+.stp { flex-wrap: nowrap; gap: 4px; } .stp button { min-width: 42px; } .stp input { width: 3.2ch; min-width: 3.2ch; flex: 0 0 auto; font-size: 24px; font-weight: 800; padding: 2px 0; }
+/* trays per dish */
+.trays { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 6px 0 2px; padding: 6px 8px; border-radius: 10px; background: #f5f9ff; font-size: 13px; }
+.trays .tl { font-weight: 800; color: #1d4fb8; }
+.tcnt { display: inline-flex; align-items: center; gap: 4px; } .tcnt b { min-width: 2ch; text-align: center; font-size: 17px; }
+.tcnt button { min-width: 34px; min-height: 34px; border-radius: 9px; border: 1px solid #b9cdf5; background: #fff; font-size: 17px; font-weight: 700; color: #1d4fb8; cursor: pointer; }
+.tinfo, .tleft, .tlearn { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--ink-2); } .tinfo b { color: var(--ink); }
+.tinfo input { width: 5em; padding: 4px 6px; border: 1px solid #b9cdf5; border-radius: 8px; font-size: 14px; }
+.tuse { border: 1.5px solid #1d4fb8; background: #fff; color: #1d4fb8; border-radius: 999px; padding: 3px 10px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.tlearn { color: #12804a; font-weight: 600; }

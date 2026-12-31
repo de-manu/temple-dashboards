@@ -1311,7 +1311,32 @@
           "thg": "THG-Banquets",
           "lodging": "Lodging",
           "room": "Room Assigned",
-          "waitlist": "Waiting List"
+          "waitlist": "Waiting List",
+          "regType": "Registration Type",
+          "volunteering": "Volunteering"
+        }
+      },
+      {
+        "key": "seats",
+        "data_source_id": "43107e73-fce0-81d2-b869-000b30fa1f7a",
+        "properties": {
+          "title": "Seat",
+          "event": "Event",
+          "person": "Person",
+          "area": "Service area",
+          "role": "Role",
+          "state": "State",
+          "phase": "Phase",
+          "days": "Days",
+          "notes": "Notes"
+        }
+      },
+      {
+        "key": "areas",
+        "data_source_id": "410312d2-bfc6-4320-bf0a-2beb9ffa2b15",
+        "properties": {
+          "name": "Area",
+          "active": "Active"
         }
       }
     ],

@@ -7,6 +7,7 @@ import { chk, date, multi, num, pageId, relIds, sel, text, away, fmtDate } from 
 import { banquetWord, expect, signedFor, type Eater, type MealType, type Past, type Slot } from "../../shared/mealcount"
 import { courseOrder } from "../../shared/courses"
 import { FullscreenButton } from "../../shared/ui"
+import { MeetingLeaders } from "./meeting"
 
 /* Dining room screen (TV or tablet): the meal now in big, and the next two.
    Below them, for the dining room team: today's meals with Signed up, Expected and Plates served (the one thing to tap).
@@ -137,6 +138,7 @@ export function App() {
       {[dsnap, xsnap].map((s, i) => s.status === "error" ? <div key={i} className="msg">Could not load: {s.error.message}</div> : null)}
       {show.length === 0 && dsnap.status === "success" && <p className="tbd big">No more meals planned for this class.</p>}
       <div className={`cards n${show.length}`}>{show.map(card)}</div>
+      {event && <MeetingLeaders event={event} today={now.day} people={psnap.items as never} />}
       {event && <PlateStrip event={event.id} today={now.day} days={allDays} history={history} signedAt={signedAt} />}
       {[asnap, psnap].map((x, i) => x.status === "error" ? <div key={"c" + i} className="msg">Could not load the counts: {x.error.message}</div> : null)}
       <p className="legend"><span className="b b-ask">Ask the kitchen</span> allergy labels for this dish are not confirmed yet. All dishes are vegetarian.</p>

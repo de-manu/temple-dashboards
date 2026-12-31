@@ -46,3 +46,18 @@ body { background: #f7f4ff; }
 .pin .btn { font-size: 16px; padding: 8px 18px; min-height: 48px; }
 .perr { color: var(--attn-fg) !important; }
 .phint { margin: 10px 0 0; font-size: 12.5px; color: var(--ink-2); }
+/* morning meeting leader */
+.meet { margin-top: 18px; padding: 12px 16px; border-radius: 18px; background: #f5f9ff; border: 1.5px solid #cfe0ff; display: flex; flex-direction: column; gap: 10px; }
+.mtop { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+.meet h3 { margin: 0; font-size: 15px; text-transform: uppercase; letter-spacing: .05em; color: #1d4fb8; }
+.mtoday { display: flex; align-items: baseline; gap: 10px; } .mtoday span { font-size: 14px; color: var(--ink-2); } .mtoday b { font-size: 26px; font-weight: 800; color: #1b2a52; }
+.mdays { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; } .mlabel { font-size: 13.5px; color: var(--ink-2); margin-right: 4px; }
+.mopen { border: 1.5px dashed #8fb0ec; background: #fff; color: #1d4fb8; border-radius: 999px; padding: 6px 14px; font-size: 15px; font-weight: 700; cursor: pointer; min-height: 40px; }
+.mopen.big { font-size: 16px; }
+.mall { margin: 0; font-size: 14px; color: #12804a; font-weight: 600; }
+.mlist summary { cursor: pointer; font-size: 13.5px; color: #1d4fb8; font-weight: 600; }
+.mgrid { margin-top: 8px; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.mrow { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; border: 1px solid #d7e4fb; background: #fff; border-radius: 10px; padding: 6px 9px; cursor: pointer; text-align: left; }
+.mrow span { font-size: 12px; color: var(--ink-2); } .mrow b { font-size: 14.5px; color: #1b2a52; } .mrow.t { border-color: #1d4fb8; } .mrow.past { opacity: .55; cursor: default; }
+.mmsg { display: flex; align-items: center; gap: 10px; font-size: 14px; background: #fff; border: 1px solid #cfe0ff; border-radius: 10px; padding: 6px 10px; }
+.mmsg button { border: 1.5px solid #b9cdf5; background: #eef4ff; color: #1d4fb8; border-radius: 8px; padding: 3px 10px; cursor: pointer; } .mmsg .x { margin-left: auto; border: none; background: none; font-size: 18px; }

@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import type { DragEvent as RDragEvent, MouseEvent as RMouseEvent } from "react"
 import { useEventPicker } from "../../shared/events"
 import { DateField } from "../../shared/datefield"
+import { NamePick } from "../../shared/namepick"
 import { chk, dash, date, dayNum, gone, multi, num, pageId, rawId, relIds, sel, store, text, todayIso } from "../../shared/read"
 import { FeedbackButton } from "../../shared/feedback"
 
@@ -234,6 +235,7 @@ export function App() {
   const [coreOnly, setCoreOnly] = useState(false)
   const [msg, setMsg] = useState<{ tone: string; text: string } | null>(null)
   const [busy, setBusy] = useState(false)
+  const [meetPick, setMeetPick] = useState<number | null>(null)
   const [undo, setUndo] = useState<{ label: string; run: () => Promise<unknown> }[]>([])
   /* people moved from service to guest on this board: kept per class on this device, so a later mistake is one tap to fix */
   type Recent = { pid: string; name: string; to: string; prevType: string; prevVol: boolean; seats: { id: string; state: string }[]; at: string }
@@ -535,7 +537,16 @@ export function App() {
     for (const s of old) await upd(s, { state: st("Declined") }, "change the leader")
     const pg = await addSeat(meetArea, p, "Lead", { phase: "dur", days: iso, notes: "Morning meeting leader" })
     if (pg) push(`${first(p.name)} leads the morning meeting ${fmt(d)}`, async () => { await W(pg, { state: st("Declined") }); for (const s of old) await W(s.page, { state: st("Confirmed") }) })
-    setSelP(null)
+    setSelP(null); setMeetPick(null)
+  })
+  const clearMeet = (d: number) => run(async () => {
+    if (!meetArea) return
+    const iso = isoOf(start + d)
+    const old = seatList.filter(s => s.areaId === meetArea.id && s.days === iso)
+    const done: Seat[] = []
+    for (const s of old) if (await upd(s, { state: st("Declined") }, "remove the leader")) done.push(s)
+    if (done.length) push(`no leader ${fmt(d)}`, async () => { for (const s of done) await W(s.page, { state: st("Confirmed") }) })
+    setMeetPick(null)
   })
 
   /* ---------- drag & drop (mouse) + tap to place (tablet) ---------- */
@@ -881,13 +892,13 @@ export function App() {
 
           {meetArea && phase === "dur" && (
             <section style={{ border: "1px solid #e3dcf6", borderRadius: 12, padding: "7px 9px", display: "flex", flexDirection: "column", gap: 6, background: "#faf8ff" }}>
-              <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}><b style={{ fontSize: 12.5 }}>Morning meeting leaders</b><span style={{ fontSize: 11, color: "#5d4f8a" }}>30 min each class day · a privilege people sign up for · drop or place a name on a day · tap a name to remove it</span><span style={{ marginLeft: "auto", fontSize: 11, fontWeight: 700, color: "#5b2bc4" }}>{meetDays.filter(m => m.who).length} of {meetDays.length} days taken</span></div>
+              <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}><b style={{ fontSize: 12.5 }}>Morning meeting leaders</b><span style={{ fontSize: 11, color: "#5d4f8a" }}>30 min each class day · a privilege people sign up for · tap a day to type a name, or drag one in</span><span style={{ marginLeft: "auto", fontSize: 11, fontWeight: 700, color: "#5b2bc4" }}>{meetDays.filter(m => m.who).length} of {meetDays.length} days taken</span></div>
               <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
                 {meetDays.map(m => {
                   const who = m.who ? P.get(m.who.personId) : null
                   return (
                     <button key={m.d} className={"md" + (who ? " f" : "") + (over === "m" + m.d ? " over" : "")}
-                      onClick={() => { if (selP) void setMeet(m.d, selP); else if (who) setInsp(who.id) }}
+                      onClick={() => { if (selP) void setMeet(m.d, selP); else setMeetPick(m.d) }}
                       onDragOver={allow} onDragEnter={() => setOver("m" + m.d)} onDragLeave={e => { if ((e.currentTarget as HTMLElement).contains(e.relatedTarget as Node)) return; if (over === "m" + m.d) setOver(null) }}
                       onDrop={e => { e.preventDefault(); const d = dragRef.current; if (d) void setMeet(m.d, d.pid); dragEnd() }}
                       aria-label={`Morning meeting ${fmt(m.d)}: ${who?.name ?? "open"}`}>
@@ -896,6 +907,13 @@ export function App() {
                   )
                 })}
               </div>
+              {meetPick != null && (() => {
+                const cur = meetDays.find(m => m.d === meetPick)?.who
+                const curP = cur ? P.get(cur.personId) : null
+                const people = servers.filter(p => inHouse(p, meetPick) && !gone(p.status)).map(p => ({ id: p.id, name: p.name, sub: p.tag === "V" ? "volunteer" : p.type || "" }))
+                return <NamePick title={`Morning meeting leader · ${fmt(meetPick)}`} people={people} current={curP?.name ?? null} busy={busy}
+                  onPick={id => void setMeet(meetPick, id)} onClear={cur ? () => void clearMeet(meetPick) : undefined} onClose={() => setMeetPick(null)} />
+              })()}
             </section>
           )}
         </div>

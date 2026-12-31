@@ -797,7 +797,7 @@ worker.customBlock("shopping", {
 // Dining room screen (TV or tablet, nothing to tap): the meal now and the next two, with dietary labels.
 worker.customBlock("dining", {
   name: "Dining room menu",
-  description: "Screen for the dining room: the current meal large and the next two, with labels; below, today's meals with Signed up, Expected and Plates served",
+  description: "Screen for the dining room: the current meal large and the next two, with labels; below, the morning meeting leader (today and open days to sign up) and today's meals with Signed up, Expected and Plates served",
   icon: { type: "emoji", emoji: "🍽️" },
   path: "./blocks/dining",
   command: "npx vite build",
@@ -824,12 +824,20 @@ worker.customBlock("dining", {
       properties: { name: { name: "Name", type: "title" }, event: { name: "Event", type: "relation" }, status: { name: "Status", type: "select" },
         arrival: { name: "Arrival Date", type: "date" }, departure: { name: "Departure Date", type: "date" }, meals: { name: "Meals", type: "multi_select" },
         chr: { name: "CHR-Banquets", type: "multi_select" }, est: { name: "EST-Banquets", type: "multi_select" }, thg: { name: "THG-Banquets", type: "multi_select" },
-        lodging: { name: "Lodging", type: "select" }, room: { name: "Room Assigned", type: "relation" }, waitlist: { name: "Waiting List", type: "checkbox" } } },
+        lodging: { name: "Lodging", type: "select" }, room: { name: "Room Assigned", type: "relation" }, waitlist: { name: "Waiting List", type: "checkbox" },
+        regType: { name: "Registration Type", type: "select" }, volunteering: { name: "Volunteering", type: "checkbox" } } },
+    seats: { name: "Service Seats", description: "Morning meeting leaders are seats on the Morning Meeting crew, one per class day", icon: { type: "emoji", emoji: "🪑" },
+      properties: { title: { name: "Seat", type: "title" }, event: { name: "Event", type: "relation" }, person: { name: "Person", type: "relation" },
+        area: { name: "Service area", type: "relation" }, role: { name: "Role", type: "select" }, state: { name: "State", type: "select" },
+        phase: { name: "Phase", type: "select" }, days: { name: "Days", type: "rich_text" }, notes: { name: "Notes", type: "rich_text" } } },
+    areas: { name: "Service Areas", description: "The crews (to find the Morning Meeting crew)", icon: { type: "emoji", emoji: "🧹" },
+      properties: { name: { name: "Area", type: "title" }, active: { name: "Active", type: "checkbox" } } },
   },
   grants: [
     { action: "page.read", resource: ["page:kitchenBoard", "page:plannerBoard", "page:shoppingBoard"] },
     { action: "page.read", resource: "data_sources" },
-    { action: "page.update", resource: "data_source:days" },
+    { action: "page.update", resource: ["data_source:days", "data_source:seats"] },
+    { action: "page.insert", resource: "data_source:seats" },
   ],
 })
 

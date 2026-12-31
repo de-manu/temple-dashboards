@@ -3,10 +3,10 @@ name: Tally importer
 # Deploys the Tally importer worker (folder importer/) and lets us run it by hand.
 # The dashboards worker has its own workflow (deploy.yml); this one never touches it.
 
+# Manual only in this repo: the importer already runs live as worker "toc-tally-importer" (id in importer/workers.json).
+# A push never deploys it, so publishing the boards can't touch it. "deploy" updates that same worker (never a second one),
+# keeps its mode, and sets its Notion token from this repo's secret: run it on purpose when the token is to move.
 on:
-  push:
-    branches: [main]
-    paths: ["importer/**", ".github/workflows/importer.yml"]
   workflow_dispatch:
     inputs:
       action:

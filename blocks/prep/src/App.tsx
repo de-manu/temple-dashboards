@@ -1,6 +1,6 @@
 import { NotionDataSource } from "@notionhq/custom-blocks/data-sources"
 import { useQuerySubscription } from "@notionhq/custom-blocks/react"
-import { useMemo, useState } from "react"
+import { useLayoutEffect, useMemo, useRef, useState } from "react"
 import { useEventPicker } from "../../shared/events"
 import { away, chk, date, dayNum, fmtDate, multi, num, pageId, relIds, sel, text, todayIso } from "../../shared/read"
 import { BoardHeader, FullscreenButton, ColourKey, printedStamp, tryPrint } from "../../shared/ui"
@@ -25,6 +25,16 @@ type Step = {
 const iso = (n: number) => new Date(n * 86400000).toISOString().slice(0, 10)
 const GROUPS = ["Sign-ups", "Letters", "Rooms", "Crews", "Kitchen", "Class"]
 const DONE_PLAN = ["Sent", "Done", "Complete", "Completed"]
+/* Which step waits on which (the waterfall). There is no dependency field in the data yet, so these follow the plan:
+   the letters go out in order, each one only after the one before; confirmations need sign-ups; the arrival letter
+   names each server's crew and lead; shopping needs the menu; the printed lists need rooms, crews and shopping. */
+const DEPS: [string, string][] = [
+  ["open", "missing"], ["open", "l-Confirmation"],
+  ["l-Invitation / outreach", "l-Confirmation"], ["l-Confirmation", "l-Welcome letter"],
+  ["l-Welcome letter", "l-Room confirmation / waitlist"], ["l-Room confirmation / waitlist", "l-Guest thank-you + feedback"],
+  ["crews", "l-Room confirmation / waitlist"],
+  ["menu", "shop"], ["rooms", "print"], ["crews", "print"], ["shop", "print"], ["print", "class"],
+]
 
 export function App() {
   const ev = useEventPicker("prep.event")
@@ -106,8 +116,7 @@ export function App() {
       ["Invitation to past students", "Invitation / outreach", 1, 1],
       ["Confirmation: we have a place for you", "Confirmation", 2, 4],
       ["Welcome letter", "Welcome letter", 8, 8],
-      ["Room and arrival info, incl. waiting list", "Room confirmation / waitlist", 11, 11],
-      ["Pre-event info", "Pre-event info", 12, 12],
+      ["Arrival and pre-event info, incl. waiting list", "Room confirmation / waitlist", 11, 11],
       ["Thank-you and feedback", "Guest thank-you + feedback", 13, 13],
     ]
     const mine = planRows.filter(r => event && r.events.includes(event.id))
@@ -177,6 +186,40 @@ export function App() {
   const doPrint = () => { setStamp(printedStamp()); setTimeout(() => tryPrint(() => setMsg("Could not make the PDF here. Try again, or use Notion's page menu › Export.")), 50) }
   const weeks = Array.from({ length: 13 }, (_, i) => i + 1)
 
+  /* lines between steps: from the end of a step's bar to the start of the step that waits on it */
+  const wfRef = useRef<HTMLDivElement | null>(null)
+  const [lines, setLines] = useState<{ d: string; done: boolean; key: string; title: string }[]>([])
+  const [box, setBox] = useState({ w: 0, h: 0 })
+  useLayoutEffect(() => {
+    const wf = wfRef.current
+    if (!wf) return
+    const draw = () => {
+      const base = wf.getBoundingClientRect()
+      const at = (id: string, edge: "l" | "r") => {
+        const el = wf.querySelector<HTMLElement>(`[data-${edge === "l" ? "first" : "last"}="${CSS.escape(id)}"]`)
+        if (!el) return null
+        const r = el.getBoundingClientRect()
+        return { x: (edge === "l" ? r.left : r.right) - base.left + wf.scrollLeft, y: r.top + r.height / 2 - base.top + wf.scrollTop }
+      }
+      const out: { d: string; done: boolean; key: string; title: string }[] = []
+      for (const [a, b] of DEPS) {
+        const sa = steps.find(x => x.id === a), sb = steps.find(x => x.id === b)
+        const p = at(a, "r"), q = at(b, "l")
+        if (!sa || !sb || !p || !q) continue
+        /* out to the right, down (or up) to the next row, then into the next bar; stays tidy when the next step starts earlier */
+        const mid = Math.max(p.x + 8, Math.min(q.x - 8, p.x + 14))
+        const d = q.x - 8 >= p.x + 8
+          ? `M${p.x},${p.y} H${mid} V${q.y} H${q.x - 2}`
+          : `M${p.x},${p.y} h8 V${(p.y + q.y) / 2} H${q.x - 10} V${q.y} H${q.x - 2}`
+        out.push({ d, done: sa.tone === "done", key: a + ">" + b, title: `${sb.name} waits on ${sa.name}` })
+      }
+      setLines(out); setBox({ w: wf.scrollWidth, h: wf.scrollHeight })
+    }
+    draw()
+    const ro = new ResizeObserver(draw); ro.observe(wf)
+    return () => ro.disconnect()
+  }, [steps])
+
   return (
     <div className="board">
       <BoardHeader feedback="Prep timeline" eventName={event?.name} title="Class Prep Timeline"
@@ -196,7 +239,7 @@ export function App() {
         <div className="no-print" style={{ margin: "6px 0" }}><ColourKey /></div>
 
         <section className="panel">
-          <div className="wf" style={{ gridTemplateColumns: `minmax(170px,1.4fr) repeat(13, minmax(34px,1fr))` }}>
+          <div className="wf" ref={wfRef} style={{ position: "relative", gridTemplateColumns: `minmax(170px,1.4fr) repeat(13, minmax(34px,1fr))` }}>
             <div className="wf-h" />
             {weeks.map(w => (
               <div key={w} className={`wf-h ${nowWeek === w ? "now" : ""} ${w === 13 ? "cls" : ""}`}>
@@ -214,15 +257,21 @@ export function App() {
                     const inside = w >= s.from && w <= s.to
                     return (
                       <div key={s.id + w} className={`wf-c ${nowWeek === w ? "now" : ""}`}>
-                        {inside && <span className={`bar ${s.tone} ${w === s.from ? "l" : ""} ${w === s.to ? "r" : ""}`} title={`${s.name}: ${s.state}. ${s.detail}`} />}
+                        {inside && <span className={`bar ${s.tone} ${w === s.from ? "l" : ""} ${w === s.to ? "r" : ""}`} title={`${s.name}: ${s.state}. ${s.detail}`}
+                          {...(w === s.from ? { "data-first": s.id } : {})} {...(w === s.to ? { "data-last": s.id } : {})} />}
                       </div>
                     )
                   }),
                 ]),
               ]
             })}
+            <svg className="wf-lines no-print-hide" width={box.w} height={box.h} aria-hidden="true">
+              <defs><marker id="wf-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#6f8fd8" /></marker>
+                <marker id="wf-arrow-done" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#5cb98a" /></marker></defs>
+              {lines.map(l => <path key={l.key} d={l.d} className={l.done ? "ln done" : "ln"} markerEnd={`url(#${l.done ? "wf-arrow-done" : "wf-arrow"})`}><title>{l.title}</title></path>)}
+            </svg>
           </div>
-          <p className="hint">Each bar is one step, placed in the weeks it belongs to. Week 1 starts 12 weeks before the first class day. The shaded column is this week.</p>
+          <p className="hint">Lines show which step waits on which: a step can't finish before the one its line comes from. Green lines come from steps already done. Each bar is one step, placed in the weeks it belongs to. Week 1 starts 12 weeks before the first class day. The shaded column is this week.</p>
         </section>
 
         <section className="panel">

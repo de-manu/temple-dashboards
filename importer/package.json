@@ -1,0 +1,14 @@
+{
+  "name": "toc-tally-importer",
+  "private": true,
+  "type": "module",
+  "description": "Copies Tally form answers from the Tally Import DB into the Temple's Participation list (TOC- Event Assignments)",
+  "dependencies": {
+    "@notionhq/workers": "^0.9.14"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.5",
+    "typescript": "^7.0.2"
+  },
+  "scripts": { "build": "tsc", "check": "tsc --noEmit" }
+}

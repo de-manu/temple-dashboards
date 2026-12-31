@@ -1,0 +1,48 @@
+/* Shared look for all Temple dashboards.
+   Colour rule (same meaning on every board):
+   pink = needs attention now · amber = waiting / check · green = done / ready
+   blue = information · grey = cancelled / away · purple = selected · gold = lead */
+:root {
+  --ink: #2a1b5e; --ink-2: #5d4f8a; --line: #e3dcf6; --line-2: #f0ecfa; --bg: #fff;
+  --accent: #5b2bc4;
+  --attn-bg: #fde6f2; --attn-fg: #a3195f; --attn-line: #e0408f;
+  --wait-bg: #fff0d6; --wait-fg: #8a4a05; --wait-line: #e08a00;
+  --done-bg: #dcf7e8; --done-fg: #12804a;
+  --info-bg: #e0ecff; --info-fg: #1d4fb8;
+  --off-bg: #f1eff5; --off-fg: #5f5b6e;
+  --sel-bg: #efe8ff;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); font-size: 13px; }
+button, input, select, textarea { font: inherit; color: inherit; }
+.tb-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 4px 0 8px; border-bottom: 1px solid var(--line); }
+.tb-title { margin: 0; font-size: 17px; font-weight: 800; }
+.tb-sub { font-size: 12px; color: var(--ink-2); }
+.tb-chip { font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px; border: 1px solid #d6ccf2; }
+.btn { font-size: 12.5px; font-weight: 600; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; min-height: 34px; }
+.btn.g { background: #fff; color: var(--ink); border-color: #d6ccf2; }
+.btn:disabled { opacity: .45; cursor: default; }
+.pill { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.p-attn { background: linear-gradient(135deg,#fdd5ea,#ffeef7); color: var(--attn-fg); }
+.p-wait { background: linear-gradient(135deg,#ffe7c2,#fff6e6); color: var(--wait-fg); }
+.p-done { background: linear-gradient(135deg,#cff3df,#ecfbf3); color: var(--done-fg); }
+.p-info { background: linear-gradient(135deg,#d6e6ff,#eff5ff); color: var(--info-fg); }
+.p-off { background: var(--off-bg); color: var(--off-fg); }
+.key { display: inline-flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; font-size: 11px; color: #4a4466; }
+.key i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; vertical-align: -1px; margin-right: 3px; }
+.print-only { display: none; }
+@media print {
+  .no-print { display: none !important; }
+  .print-only { display: block; font-weight: 700; margin-bottom: 6px; }
+  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* PDF capture: same as print */
+body.pdf-mode .no-print { display: none !important; }
+body.pdf-mode .print-only { display: block; font-weight: 700; margin-bottom: 6px; }
+body.pdf-mode .scroll, body.pdf-mode .pool, body.pdf-mode .queue { max-height: none !important; overflow: visible !important; }
+body.pdf-mode .split { display: block; }
+:fullscreen body, body:fullscreen { overflow: auto; background: #fff; }
+
+.ev-other { background: var(--wait-bg); color: var(--wait-fg); border-color: transparent; font-weight: 700; }
+.knav { display: inline-flex; gap: 6px; flex-wrap: wrap; }

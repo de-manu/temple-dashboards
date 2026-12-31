@@ -1,0 +1,108 @@
+name: Publish dashboards to Notion
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["importer/**", "ci-status-importer/**", ".github/workflows/importer.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write   # lets the run save workers.json and its status report back to the repo
+
+concurrency:
+  group: notion-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      NOTION_API_TOKEN: ${{ secrets.NOTION_API_TOKEN }}
+      NOTION_KEYRING: "0"
+      NOTION_WORKSPACE_ID: faa07e73-fce0-810b-941e-0003d1b2bb13   # I AM TOC’s Space (not a secret)
+    defaults:
+      run:
+        shell: bash -o pipefail -e {0}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Prepare status report
+        run: mkdir -p ci-status && rm -f ci-status/log.txt && touch ci-status/log.txt
+
+      - name: Install
+        run: |
+          npm install 2>&1 | tail -5 | tee -a ci-status/log.txt
+          npm install --global ntn 2>&1 | tail -2 | tee -a ci-status/log.txt
+
+      - name: Check board queries (stop before publishing a board Notion would refuse)
+        run: node scripts/check-queries.mjs 2>&1 | tee -a ci-status/log.txt; exit ${PIPESTATUS[0]}
+        shell: bash
+
+      - name: Check the token
+        id: token
+        run: |
+          if [ -z "$NOTION_API_TOKEN" ]; then
+            echo "::warning::NOTION_API_TOKEN secret is not set yet. Nothing was published."
+            echo "TOKEN: missing" | tee -a ci-status/log.txt
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "TOKEN: present" | tee -a ci-status/log.txt
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check the custom blocks alpha
+        id: avail
+        if: steps.token.outputs.ok == 'true'
+        run: |
+          echo "== ntn version" | tee -a ci-status/log.txt
+          ntn --version 2>&1 | tee -a ci-status/log.txt
+          echo "== availability" | tee -a ci-status/log.txt
+          ntn workers availability --json 2>&1 | tee -a ci-status/log.txt
+
+      - name: Publish
+        id: publish
+        if: steps.token.outputs.ok == 'true'
+        env:
+          VITE_BUILD_TIME: ${{ github.sha }}
+        run: |
+          echo "== deploy" | tee -a ci-status/log.txt
+          if [ -f workers.json ]; then
+            ntn workers deploy 2>&1 | tee -a ci-status/log.txt
+          else
+            ntn workers deploy --name toc-dashboards 2>&1 | tee -a ci-status/log.txt
+            echo "first=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Place boards listed in placements.json (each once)
+        if: steps.publish.outcome == 'success'
+        run: node scripts/place.mjs 2>&1 | tee -a ci-status/log.txt
+
+      - name: Check the boards' databases for pictures from another workspace
+        if: steps.publish.outcome == 'success'
+        continue-on-error: true
+        run: node scripts/probe.mjs 2>&1 | tee -a ci-status/log.txt; node scripts/typecheck-bindings.mjs 2>&1 | tee -a ci-status/log.txt
+
+      - name: Save status report and workers.json
+        if: always()
+        shell: bash {0}
+        run: |
+          {
+            echo "run: ${{ github.run_id }}  commit: ${{ github.sha }}  time: $(date -u +%FT%TZ)"
+            echo "token: ${{ steps.token.outputs.ok }}  availability: ${{ steps.avail.outcome }}  publish: ${{ steps.publish.outcome }}"
+          } > ci-status/summary.txt
+          # never store anything that looks like a token
+          sed -i -E 's/(secret_|ntn_|nt[a-z]_)[A-Za-z0-9]{10,}/[redacted]/g' ci-status/log.txt
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add ci-status workers.json 2>/dev/null || git add ci-status
+          git commit -m "CI status report [skip ci]" || exit 0
+          # a commit may land on main during the build: rebase onto it, so the placement markers are never lost
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin main && git push && exit 0
+            sleep $((i * 5))
+          done
+          echo "::error::Could not push the status report after 5 tries"; exit 1

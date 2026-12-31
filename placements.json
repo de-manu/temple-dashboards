@@ -1,0 +1,1554 @@
+[
+  {
+    "key": "signups",
+    "target": "43207e73fce081c89638edfd4aeb281d",
+    "bindings": [
+      {
+        "key": "events",
+        "data_source_id": "58f07e73-fce0-83b9-b74d-870e26274e62",
+        "properties": {
+          "title": "SGF Classes",
+          "dates": "Dates"
+        }
+      },
+      {
+        "key": "participation",
+        "data_source_id": "96607e73-fce0-83ed-9b34-87e23d73ad89",
+        "properties": {
+          "name": "Name",
+          "event": "Event",
+          "status": "Status",
+          "regType": "Registration Type",
+          "arrival": "Arrival Date",
+          "departure": "Departure Date",
+          "datesTbd": "Dates to be delivered",
+          "lodging": "Lodging",
+          "meals": "Meals",
+          "banquets": "CHR-Banquets",
+          "waiver": "Liability Waiver",
+          "fit": "Fit to Serve Confirmation",
+          "firstTimer": "First Timer",
+          "volunteering": "Volunteering",
+          "intake": "Intake channel",
+          "comments": "Comments",
+          "diet": "Diet notes",
+          "room": "Room Assigned",
+          "email": "Email",
+          "phone": "Phone",
+          "person": "Person"
+        }
+      },
+      {
+        "key": "people",
+        "data_source_id": "73507e73-fce0-82e9-860a-0767cd84b22a",
+        "properties": {
+          "name": "First, Last Name",
+          "email": "Email",
+          "phone": "Phone"
+        }
+      },
+      {
+        "key": "feedback",
+        "data_source_id": "43a07e73-fce0-81fe-ae1e-000bad2c66d2",
+        "properties": {
+          "title": "Name",
+          "dashboard": "Dashboard",
+          "kind": "Kind",
+          "feedback": "Feedback",
+          "status": "Triage status",
+          "submitted": "Submitted at"
+        }
+      }
+    ],
+    "rebind": true
+  },
+  {
+    "key": "rooms",
+    "target": "43207e73fce081f490c0e64a3355463b",
+    "bindings": [
+      {
+        "key": "events",
+        "data_source_id": "58f07e73-fce0-83b9-b74d-870e26274e62",
+        "properties": {
+          "title": "SGF Classes",
+          "dates": "Dates"
+        }
+      },
+      {
+        "key": "participation",
+        "data_source_id": "96607e73-fce0-83ed-9b34-87e23d73ad89",
+        "properties": {
+          "name": "Name",
+          "event": "Event",
+          "status": "Status",
+          "regType": "Registration Type",
+          "arrival": "Arrival Date",
+          "departure": "Departure Date",
+          "lodging": "Lodging",
+          "waitlist": "Waiting List",
+          "room": "Room Assigned",
+          "person": "Person",
+          "comments": "Comments",
+          "notes": "Availability Notes"
+        }
+      },
+      {
+        "key": "rooms",
+        "data_source_id": "c9107e73-fce0-8379-affc-078513704889",
+        "properties": {
+          "title": "Floor-Room-Occupancy",
+          "floor": "Floor",
+          "roomType": "Room Type",
+          "beds": "Beds",
+          "notAvailable": "Not Available",
+          "comment": "Comment",
+          "residents": "Permanent residents"
+        }
+      },
+      {
+        "key": "feedback",
+        "data_source_id": "43a07e73-fce0-81fe-ae1e-000bad2c66d2",
+        "properties": {
+          "title": "Name",
+          "dashboard": "Dashboard",
+          "kind": "Kind",
+          "feedback": "Feedback",
+          "status": "Triage status",
+          "submitted": "Submitted at"
+        }
+      }
+    ],
+    "rebind": true
+  },
+  {
+    "key": "jobs",
+    "target": "43207e73fce0812985f6d74dfeb7a146",
+    "bindings": [
+      {
+        "key": "events",
+        "data_source_id": "58f07e73-fce0-83b9-b74d-870e26274e62",
+        "properties": {
+          "title": "SGF Classes",
+          "dates": "Dates"
+        }
+      },
+      {
+        "key": "participation",
+        "data_source_id": "96607e73-fce0-83ed-9b34-87e23d73ad89",
+        "properties": {
+          "name": "Name",
+          "event": "Event",
+          "status": "Status",
+          "regType": "Registration Type",
+          "arrival": "Arrival Date",
+          "departure": "Departure Date",
+          "volunteering": "Volunteering",
+          "comments": "Comments"
+        }
+      },
+      {
+        "key": "seats",
+        "data_source_id": "43107e73-fce0-81d2-b869-000b30fa1f7a",
+        "properties": {
+          "title": "Seat",
+          "event": "Event",
+          "person": "Person",
+          "area": "Service area",
+          "role": "Role",
+          "state": "State",
+          "phase": "Phase",
+          "days": "Days",
+          "notes": "Notes"
+        }
+      },
+      {
+        "key": "areas",
+        "data_source_id": "410312d2-bfc6-4320-bf0a-2beb9ffa2b15",
+        "properties": {
+          "name": "Area",
+          "active": "Active",
+          "core": "Core job",
+          "location": "Location",
+          "when": "When",
+          "need": "Typical helpers needed",
+          "min": "Min helpers",
+          "max": "Max helpers",
+          "minutes": "Minutes per day",
+          "covers": "What this area covers",
+          "leadNote": "Lead note",
+          "sop": "SOP / job description"
+        }
+      },
+      {
+        "key": "sops",
+        "data_source_id": "6cc07e73-fce0-828c-8886-871e0b84daf0",
+        "properties": {
+          "title": "SOP Title"
+        }
+      },
+      {
+        "key": "feedback",
+        "data_source_id": "43a07e73-fce0-81fe-ae1e-000bad2c66d2",
+        "properties": {
+          "title": "Name",
+          "dashboard": "Dashboard",
+          "kind": "Kind",
+          "feedback": "Feedback",
+          "status": "Triage status",
+          "submitted": "Submitted at"
+        }
+      }
+    ],
+    "rebind": true
+  },
+  {
+    "key": "lobby",
+    "target": "43207e73fce081779bfafe1abcd68924",
+    "bindings": [
+      {
+        "key": "events",
+        "data_source_id": "58f07e73-fce0-83b9-b74d-870e26274e62",
+        "properties": {
+          "title": "SGF Classes",
+          "dates": "Dates"
+        }
+      },
+      {
+        "key": "participation",
+        "data_source_id": "96607e73-fce0-83ed-9b34-87e23d73ad89",
+        "properties": {
+          "name": "Name",
+          "event": "Event",
+          "status": "Status",
+          "regType": "Registration Type",
+          "arrival": "Arrival Date",
+          "departure": "Departure Date",
+          "arrived": "Arrived",
+          "arrivedAt": "Arrived at",
+          "lodging": "Lodging",
+          "room": "Room Assigned",
+          "comments": "Comments",
+          "notes": "Availability Notes",
+          "phone": "Phone",
+          "waiver": "Liability Waiver"
+        }
+      },
+      {
+        "key": "rooms",
+        "data_source_id": "c9107e73-fce0-8379-affc-078513704889",
+        "properties": {
+          "title": "Floor-Room-Occupancy"
+        }
+      },
+      {
+        "key": "feedback",
+        "data_source_id": "43a07e73-fce0-81fe-ae1e-000bad2c66d2",
+        "properties": {
+          "title": "Name",
+          "dashboard": "Dashboard",
+          "kind": "Kind",
+          "feedback": "Feedback",
+          "status": "Triage status",
+          "submitted": "Submitted at"
+        }
+      }
+    ],
+    "rebind": true
+  },
+  {
+    "key": "outreach",
+    "target": "43207e73fce08165807ee7a3b6936ce6",
+    "bindings": [
+      {
+        "key": "events",
+        "data_source_id": "58f07e73-fce0-83b9-b74d-870e26274e62",
+        "properties": {
+          "title": "SGF Classes",
+          "dates": "Dates"
+        }
+      },
+      {
+        "key": "participation",
+        "data_source_id": "96607e73-fce0-83ed-9b34-87e23d73ad89",
+        "properties": {
+          "name": "Name",
+          "event": "Event",
+          "status": "Status",
+          "regType": "Registration Type",
+          "person": "Person",
+          "email": "Email",
+          "phone": "Phone"
+        }
+      },
+      {
+        "key": "mailings",
+        "data_source_id": "43207e73-fce0-812b-8060-000b92439b73",
+        "properties": {
+          "subject": "Subject",
+          "body": "Body",
+          "status": "Status",
+          "letterType": "Letter type",
+          "language": "Language",
+          "audience": "Audience",
+          "pool": "Pool",
+          "event": "Event",
+          "recipients": "Recipients"
+        }
+      },
+      {
+        "key": "feedback",
+        "data_source_id": "43a07e73-fce0-81fe-ae1e-000bad2c66d2",
+        "properties": {
+          "title": "Name",
+          "dashboard": "Dashboard",
+          "kind": "Kind",
+          "feedback": "Feedback",
+          "status": "Triage status",
+          "submitted": "Submitted at"
+        }
+      }
+    ],
+    "rebind": true
+  },
+  {
+    "key": "overview",
+    "target": "43207e73fce08180bde1ca8d7a8027ed",
+    "bindings": [
+      {
+        "key": "events",
+        "data_source_id": "58f07e73-fce0-83b9-b74d-870e26274e62",
+        "properties": {
+          "title": "SGF Classes",
+          "dates": "Dates"
+        }
+      },
+      {
+        "key": "participation",
+        "data_source_id": "96607e73-fce0-83ed-9b34-87e23d73ad89",
+        "properties": {
+          "name": "Name",
+          "event": "Event",
+          "status": "Status",
+          "regType": "Registration Type",
+          "arrival": "Arrival Date",
+          "departure": "Departure Date",
+          "datesTbd": "Dates to be delivered",
+          "lodging": "Lodging",
+          "meals": "Meals",
+          "banquets": "CHR-Banquets",
+          "room": "Room Assigned",
+          "firstTimer": "First Timer",
+          "waiver": "Liability Waiver",
+          "volunteering": "Volunteering"
+        }
+      },
+      {
+        "key": "seats",
+        "data_source_id": "43107e73-fce0-81d2-b869-000b30fa1f7a",
+        "properties": {
+          "event": "Event",
+          "area": "Service area",
+          "role": "Role",
+          "state": "State"
+        }
+      },
+      {
+        "key": "areas",
+        "data_source_id": "410312d2-bfc6-4320-bf0a-2beb9ffa2b15",
+        "properties": {
+          "name": "Area",
+          "active": "Active",
+          "need": "Typical helpers needed",
+          "min": "Min helpers"
+        }
+      },
+      {
+        "key": "rooms",
+        "data_source_id": "c9107e73-fce0-8379-affc-078513704889",
+        "properties": {
+          "title": "Floor-Room-Occupancy",
+          "roomType": "Room Type",
+          "beds": "Beds",
+          "notAvailable": "Not Available"
+        }
+      },
+      {
+        "key": "feedback",
+        "data_source_id": "43a07e73-fce0-81fe-ae1e-000bad2c66d2",
+        "properties": {
+          "title": "Name",
+          "dashboard": "Dashboard",
+          "kind": "Kind",
+          "feedback": "Feedback",
+          "status": "Triage status",
+          "submitted": "Submitted at"
+        }
+      }
+    ],
+    "rebind": true
+  },
+  {
+    "key": "kitchen",
+    "target": "43307e73fce081daaeb3e48ede572738",
+    "bindings": [
+      {
+        "key": "events",
+        "data_source_id": "58f07e73-fce0-83b9-b74d-870e26274e62",
+        "properties": {
+          "title": "SGF Classes",
+          "dates": "Dates"
+        }
+      },
+      {
+        "key": "participation",
+        "data_source_id": "96607e73-fce0-83ed-9b34-87e23d73ad89",
+        "properties": {
+          "name": "Name",
+          "event": "Event",
+          "status": "Status",
+          "arrival": "Arrival Date",
+          "departure": "Departure Date",
+          "meals": "Meals",
+          "person": "Person",
+          "lodging": "Lodging",
+          "waitlist": "Waiting List"
+        }
+      },
+      {
+        "key": "days",
+        "data_source_id": "25107e73-fce0-8316-bc81-07db8255217b",
+        "properties": {
+          "title": "Day",
+          "date": "Date",
+          "event": "💜 CHT- Temple Events DB",
+          "lunch": "MAIN MEAL",
+          "breakfast": "BREAKFAST",
+          "supper": "SUPPER",
+          "cook": "Main Meal Chef",
+          "breakfastCook": "Breakfast Chef",
+          "supperCook": "Supper Chef ",
+          "subcooks": "Sub-cooks",
+          "salad": "Salad by",
+          "dessert": "Dessert by",
+          "breakfastNote": "Breakfast note",
+          "supperNote": "Supper note",
+          "status": "Menu status",
+          "comments": "Comments",
+          "dayType": "Day type",
+          "breakfastFor": "Breakfast cooked for",
+          "lunchFor": "Lunch cooked for",
+          "supperFor": "Supper cooked for",
+          "banquetPlan": "Banquet plan",
+          "brunchPlan": "Brunch plan",
+          "breakfastServed": "Breakfast served",
+          "lunchServed": "Lunch served",
+          "supperServed": "Supper served"
+        }
+      },
+      {
+        "key": "dishes",
+        "data_source_id": "31907e73-fce0-83a6-8987-87cf81fba4c9",
+        "properties": {
+          "name": "Name",
+          "course": "Course",
+          "dietary": "Dietary",
+          "steps": "Steps source",
+          "ingredients": "Ingredients",
+          "archived": "Archived ",
+          "checked": "Labels checked"
+        }
+      },
+      {
+        "key": "ingredients",
+        "data_source_id": "9c807e73-fce0-82b8-b019-073a6f33a02c",
+        "properties": {
+          "title": "Item",
+          "unit": "Usual unit"
+        }
+      },
+      {
+        "key": "log",
+        "data_source_id": "43307e73-fce0-8180-b8e2-000bdccf5007",
+        "properties": {
+          "title": "Entry",
+          "day": "Day",
+          "dish": "Dish",
+          "ingredient": "Ingredient",
+          "meal": "Meal",
+          "cooked": "Cooked",
+          "unit": "Unit",
+          "people": "People served",
+          "left": "Left over"
+        }
+      },
+      {
+        "key": "inbox",
+        "data_source_id": "43307e73-fce0-8183-8305-000be3bd38fc",
+        "properties": {
+          "title": "Menu",
+          "class": "Class",
+          "status": "Status"
+        }
+      },
+      {
+        "key": "feedback",
+        "data_source_id": "43a07e73-fce0-81fe-ae1e-000bad2c66d2",
+        "properties": {
+          "title": "Name",
+          "dashboard": "Dashboard",
+          "kind": "Kind",
+          "feedback": "Feedback",
+          "status": "Triage status",
+          "submitted": "Submitted at"
+        }
+      },
+      {
+        "key": "recipe",
+        "data_source_id": "43407e73-fce0-8148-853e-000ba327d6f9",
+        "properties": {
+          "title": "Line",
+          "dish": "Dish",
+          "ingredient": "Ingredient",
+          "amount": "Amount for 10",
+          "unit": "Unit",
+          "note": "Note"
+        }
+      },
+      {
+        "key": "leftovers",
+        "data_source_id": "43407e73-fce0-8153-a048-000b09849f0f",
+        "properties": {
+          "title": "Label",
+          "dish": "Dish",
+          "day": "Day",
+          "meal": "Meal",
+          "container": "Container",
+          "count": "Count",
+          "storage": "Storage",
+          "status": "Status",
+          "serveAt": "Serve at",
+          "class": "Class"
+        }
+      }
+    ],
+    "rebind": true,
+    "definitionPages": [
+      {
+        "key": "plannerBoard",
+        "page_id": "43407e73-fce0-81c0-bfac-d6cd85fdc2b0"
+      },
+      {
+        "key": "shoppingBoard",
+        "page_id": "43407e73-fce0-81e6-a5e2-f3cd09dc4a05"
+      },
+      {
+        "key": "diningBoard",
+        "page_id": "43407e73-fce0-81a2-bb10-e980bdc349ed"
+      }
+    ]
+  },
+  {
+    "key": "crew",
+    "target": "43307e73fce081868acef40ae2bf4c2a",
+    "bindings": [
+      {
+        "key": "events",
+        "data_source_id": "58f07e73-fce0-83b9-b74d-870e26274e62",
+        "properties": {
+          "title": "SGF Classes",
+          "dates": "Dates"
+        }
+      },
+      {
+        "key": "participation",
+        "data_source_id": "96607e73-fce0-83ed-9b34-87e23d73ad89",
+        "properties": {
+          "name": "Name",
+          "event": "Event",
+          "status": "Status",
+          "arrival": "Arrival Date",
+          "departure": "Departure Date"
+        }
+      },
+      {
+        "key": "seats",
+        "data_source_id": "43107e73-fce0-81d2-b869-000b30fa1f7a",
+        "properties": {
+          "title": "Seat",
+          "event": "Event",
+          "person": "Person",
+          "area": "Service area",
+          "role": "Role",
+          "state": "State",
+          "days": "Days"
+        }
+      },
+      {
+        "key": "areas",
+        "data_source_id": "410312d2-bfc6-4320-bf0a-2beb9ffa2b15",
+        "properties": {
+          "name": "Area",
+          "active": "Active",
+          "location": "Location",
+          "when": "When",
+          "covers": "What this area covers",
+          "schedule": "Schedule",
+          "sop": "SOP / job description"
+        }
+      },
+      {
+        "key": "sops",
+        "data_source_id": "6cc07e73-fce0-828c-8886-871e0b84daf0",
+        "properties": {
+          "title": "SOP Title",
+          "language": "Language",
+          "status": "Status",
+          "translations": "Translations",
+          "subs": "Sub-SOPs"
+        }
+      },
+      {
+        "key": "feedback",
+        "data_source_id": "43a07e73-fce0-81fe-ae1e-000bad2c66d2",
+        "properties": {
+          "title": "Name",
+          "dashboard": "Dashboard",
+          "kind": "Kind",
+          "feedback": "Feedback",
+          "status": "Triage status",
+          "submitted": "Submitted at"
+        }
+      }
+    ],
+    "rebind": true,
+    "definitionPages": [
+      {
+        "key": "printouts",
+        "page_id": "43307e73-fce0-8111-822a-ec8ad0095c6b"
+      }
+    ]
+  },
+  {
+    "key": "letters",
+    "target": "43307e73fce081acac9bec9fe40f169c",
+    "bindings": [
+      {
+        "key": "events",
+        "data_source_id": "58f07e73-fce0-83b9-b74d-870e26274e62",
+        "properties": {
+          "title": "SGF Classes",
+          "dates": "Dates"
+        }
+      },
+      {
+        "key": "plan",
+        "data_source_id": "43307e73-fce0-81d8-9d39-000be1fd73b8",
+        "properties": {
+          "title": "Step",
+          "event": "Event",
+          "letterType": "Letter type",
+          "week": "Prep week",
+          "timing": "Timing",
+          "sendDate": "Send date",
+          "audience": "Audience",
+          "template": "Template",
+          "status": "Status",
+          "notes": "Notes"
+        }
+      },
+      {
+        "key": "templates",
+        "data_source_id": "2e507e73-fce0-8392-b648-074226c809c0",
+        "properties": {
+          "title": "Template Name",
+          "subject": "Subject Line Template",
+          "preview": "Preview Text",
+          "active": "Active"
+        }
+      },
+      {
+        "key": "comms",
+        "data_source_id": "821f79b1-0c77-4579-b89a-62687089911e",
+        "properties": {
+          "title": "Subject",
+          "status": "Status",
+          "step": "Plan step",
+          "event": "Event",
+          "participation": "Participation",
+          "letterType": "Letter type",
+          "template": "Template",
+          "toEmail": "To email"
+        }
+      },
+      {
+        "key": "participation",
+        "data_source_id": "96607e73-fce0-83ed-9b34-87e23d73ad89",
+        "properties": {
+          "name": "Name",
+          "event": "Event",
+          "status": "Status",
+          "regType": "Registration Type",
+          "arrival": "Arrival Date",
+          "departure": "Departure Date",
+          "email": "Email",
+          "person": "Person",
+          "waitlist": "Waiting List"
+        }
+      },
+      {
+        "key": "feedback",
+        "data_source_id": "43a07e73-fce0-81fe-ae1e-000bad2c66d2",
+        "properties": {
+          "title": "Name",
+          "dashboard": "Dashboard",
+          "kind": "Kind",
+          "feedback": "Feedback",
+          "status": "Triage status",
+          "submitted": "Submitted at"
+        }
+      }
+    ],
+    "rebind": true
+  },
+  {
+    "key": "crew",
+    "bindings": [
+      {
+        "key": "events",
+        "data_source_id": "58f07e73-fce0-83b9-b74d-870e26274e62",
+        "properties": {
+          "title": "SGF Classes",
+          "dates": "Dates"
+        }
+      },
+      {
+        "key": "participation",
+        "data_source_id": "96607e73-fce0-83ed-9b34-87e23d73ad89",
+        "properties": {
+          "name": "Name",
+          "event": "Event",
+          "status": "Status",
+          "arrival": "Arrival Date",
+          "departure": "Departure Date"
+        }
+      },
+      {
+        "key": "seats",
+        "data_source_id": "43107e73-fce0-81d2-b869-000b30fa1f7a",
+        "properties": {
+          "title": "Seat",
+          "event": "Event",
+          "person": "Person",
+          "area": "Service area",
+          "role": "Role",
+          "state": "State",
+          "days": "Days"
+        }
+      },
+      {
+        "key": "areas",
+        "data_source_id": "410312d2-bfc6-4320-bf0a-2beb9ffa2b15",
+        "properties": {
+          "name": "Area",
+          "active": "Active",
+          "location": "Location",
+          "when": "When",
+          "covers": "What this area covers",
+          "schedule": "Schedule",
+          "sop": "SOP / job description"
+        }
+      },
+      {
+        "key": "sops",
+        "data_source_id": "6cc07e73-fce0-828c-8886-871e0b84daf0",
+        "properties": {
+          "title": "SOP Title",
+          "language": "Language",
+          "status": "Status",
+          "translations": "Translations",
+          "subs": "Sub-SOPs"
+        }
+      },
+      {
+        "key": "feedback",
+        "data_source_id": "43a07e73-fce0-81fe-ae1e-000bad2c66d2",
+        "properties": {
+          "title": "Name",
+          "dashboard": "Dashboard",
+          "kind": "Kind",
+          "feedback": "Feedback",
+          "status": "Triage status",
+          "submitted": "Submitted at"
+        }
+      }
+    ],
+    "rebind": true,
+    "instance": "crew-page-test",
+    "note": "Test: Crew Board as a full custom page (no target = Notion creates a new custom page)",
+    "forceBind": 1,
+    "definitionPages": [
+      {
+        "key": "printouts",
+        "page_id": "43307e73-fce0-8111-822a-ec8ad0095c6b"
+      }
+    ]
+  },
+  {
+    "key": "jobs2",
+    "rebind": true,
+    "note": "Job board v2 (mockup design) as a full custom page",
+    "bindings": [
+      {
+        "key": "events",
+        "data_source_id": "58f07e73-fce0-83b9-b74d-870e26274e62",
+        "properties": {
+          "title": "SGF Classes",
+          "dates": "Dates"
+        }
+      },
+      {
+        "key": "participation",
+        "data_source_id": "96607e73-fce0-83ed-9b34-87e23d73ad89",
+        "properties": {
+          "name": "Name",
+          "event": "Event",
+          "status": "Status",
+          "regType": "Registration Type",
+          "arrival": "Arrival Date",
+          "departure": "Departure Date",
+          "volunteering": "Volunteering",
+          "comments": "Comments",
+          "notes": "Availability Notes",
+          "waiver": "Liability Waiver",
+          "fit": "Fit to Serve Confirmation",
+          "meals": "Meals",
+          "firstTimer": "First Timer",
+          "person": "Person",
+          "email": "Email"
+        }
+      },
+      {
+        "key": "seats",
+        "data_source_id": "43107e73-fce0-81d2-b869-000b30fa1f7a",
+        "properties": {
+          "title": "Seat",
+          "event": "Event",
+          "person": "Person",
+          "area": "Service area",
+          "role": "Role",
+          "state": "State",
+          "phase": "Phase",
+          "days": "Days",
+          "notes": "Notes",
+          "notified": "Notified",
+          "takenOver": "Taken over by"
+        }
+      },
+      {
+        "key": "areas",
+        "data_source_id": "410312d2-bfc6-4320-bf0a-2beb9ffa2b15",
+        "properties": {
+          "name": "Area",
+          "active": "Active",
+          "core": "Core job",
+          "location": "Location",
+          "when": "When",
+          "need": "Typical helpers needed",
+          "min": "Min helpers",
+          "max": "Max helpers",
+          "minutes": "Minutes per day",
+          "alone": "One person can do it alone",
+          "covers": "What this area covers",
+          "sop": "SOP / job description"
+        }
+      },
+      {
+        "key": "sops",
+        "data_source_id": "6cc07e73-fce0-828c-8886-871e0b84daf0",
+        "properties": {
+          "title": "SOP Title",
+          "checked": "Last checked"
+        }
+      },
+      {
+        "key": "people",
+        "data_source_id": "73507e73-fce0-82e9-860a-0767cd84b22a",
+        "properties": {
+          "name": "First, Last Name",
+          "usual": "Usual service areas",
+          "leads": "Usually leads",
+          "target": "Target workload (min)"
+        }
+      },
+      {
+        "key": "comms",
+        "data_source_id": "821f79b1-0c77-4579-b89a-62687089911e",
+        "properties": {
+          "title": "Subject",
+          "status": "Status",
+          "event": "Event",
+          "participation": "Participation",
+          "letterType": "Letter type",
+          "toEmail": "To email"
+        }
+      },
+      {
+        "key": "feedback",
+        "data_source_id": "43a07e73-fce0-81fe-ae1e-000bad2c66d2",
+        "properties": {
+          "title": "Name",
+          "dashboard": "Dashboard",
+          "kind": "Kind",
+          "feedback": "Feedback",
+          "status": "Triage status",
+          "submitted": "Submitted at"
+        }
+      }
+    ],
+    "definitionPages": [
+      {
+        "key": "printouts",
+        "page_id": "43307e73-fce0-8111-822a-ec8ad0095c6b"
+      }
+    ]
+  },
+  {
+    "key": "rooms2",
+    "rebind": true,
+    "note": "Room board v2 (mockup V5 design) as a full custom page",
+    "bindings": [
+      {
+        "key": "events",
+        "data_source_id": "58f07e73-fce0-83b9-b74d-870e26274e62",
+        "properties": {
+          "title": "SGF Classes",
+          "dates": "Dates"
+        }
+      },
+      {
+        "key": "participation",
+        "data_source_id": "96607e73-fce0-83ed-9b34-87e23d73ad89",
+        "properties": {
+          "name": "Name",
+          "event": "Event",
+          "status": "Status",
+          "regType": "Registration Type",
+          "arrival": "Arrival Date",
+          "departure": "Departure Date",
+          "lodging": "Lodging",
+          "waitlist": "Waiting List",
+          "bedWait": "Waiting for a bed",
+          "room": "Room Assigned",
+          "person": "Person",
+          "comments": "Comments",
+          "notes": "Availability Notes",
+          "music": "Music role"
+        }
+      },
+      {
+        "key": "rooms",
+        "data_source_id": "c9107e73-fce0-8379-affc-078513704889",
+        "properties": {
+          "title": "Floor-Room-Occupancy",
+          "floor": "Floor",
+          "roomType": "Room Type",
+          "beds": "Beds",
+          "notAvailable": "Not Available",
+          "comment": "Comment",
+          "residents": "Permanent residents",
+          "usual": "Fixed-room guests"
+        }
+      },
+      {
+        "key": "seats",
+        "data_source_id": "43107e73-fce0-81d2-b869-000b30fa1f7a",
+        "properties": {
+          "title": "Seat",
+          "event": "Event",
+          "person": "Person",
+          "area": "Service area",
+          "state": "State"
+        }
+      },
+      {
+        "key": "people",
+        "data_source_id": "73507e73-fce0-82e9-860a-0767cd84b22a",
+        "properties": {
+          "title": "First, Last Name",
+          "tags": "Chi Tags",
+          "permRoom": "Permanent room (link)",
+          "fixedRoom": "Fixed room"
+        }
+      },
+      {
+        "key": "areas",
+        "data_source_id": "410312d2-bfc6-4320-bf0a-2beb9ffa2b15",
+        "properties": {
+          "name": "Area"
+        }
+      },
+      {
+        "key": "feedback",
+        "data_source_id": "43a07e73-fce0-81fe-ae1e-000bad2c66d2",
+        "properties": {
+          "title": "Name",
+          "dashboard": "Dashboard",
+          "kind": "Kind",
+          "feedback": "Feedback",
+          "status": "Triage status",
+          "submitted": "Submitted at"
+        }
+      }
+    ],
+    "definitionPages": [
+      {
+        "key": "printouts",
+        "page_id": "43307e73-fce0-8111-822a-ec8ad0095c6b"
+      }
+    ]
+  },
+  {
+    "key": "planner",
+    "rebind": true,
+    "note": "Menu planner as a full custom page",
+    "bindings": [
+      {
+        "key": "events",
+        "data_source_id": "58f07e73-fce0-83b9-b74d-870e26274e62",
+        "properties": {
+          "title": "SGF Classes",
+          "dates": "Dates"
+        }
+      },
+      {
+        "key": "days",
+        "data_source_id": "25107e73-fce0-8316-bc81-07db8255217b",
+        "properties": {
+          "title": "Day",
+          "date": "Date",
+          "event": "💜 CHT- Temple Events DB",
+          "breakfast": "BREAKFAST",
+          "lunch": "MAIN MEAL",
+          "supper": "SUPPER",
+          "dayType": "Day type",
+          "status": "Menu status",
+          "cook": "Main Meal Chef",
+          "breakfastCook": "Breakfast Chef",
+          "supperCook": "Supper Chef "
+        }
+      },
+      {
+        "key": "dishes",
+        "data_source_id": "31907e73-fce0-83a6-8987-87cf81fba4c9",
+        "properties": {
+          "name": "Name",
+          "course": "Course",
+          "dietary": "Dietary",
+          "checked": "Labels checked",
+          "archived": "Archived "
+        }
+      },
+      {
+        "key": "participation",
+        "data_source_id": "96607e73-fce0-83ed-9b34-87e23d73ad89",
+        "properties": {
+          "name": "Name",
+          "event": "Event",
+          "status": "Status",
+          "person": "Person"
+        }
+      },
+      {
+        "key": "seats",
+        "data_source_id": "43107e73-fce0-81d2-b869-000b30fa1f7a",
+        "properties": {
+          "event": "Event",
+          "person": "Person",
+          "area": "Service area",
+          "state": "State"
+        }
+      },
+      {
+        "key": "areas",
+        "data_source_id": "410312d2-bfc6-4320-bf0a-2beb9ffa2b15",
+        "properties": {
+          "name": "Area",
+          "usual": "Usually served by",
+          "leads": "Usual lead(s)"
+        }
+      },
+      {
+        "key": "feedback",
+        "data_source_id": "43a07e73-fce0-81fe-ae1e-000bad2c66d2",
+        "properties": {
+          "title": "Name",
+          "dashboard": "Dashboard",
+          "kind": "Kind",
+          "feedback": "Feedback",
+          "status": "Triage status",
+          "submitted": "Submitted at"
+        }
+      }
+    ],
+    "definitionPages": [
+      {
+        "key": "kitchenBoard",
+        "page_id": "43407e73-fce0-8165-9c53-f2a5ea11c772"
+      },
+      {
+        "key": "shoppingBoard",
+        "page_id": "43407e73-fce0-81e6-a5e2-f3cd09dc4a05"
+      },
+      {
+        "key": "diningBoard",
+        "page_id": "43407e73-fce0-81a2-bb10-e980bdc349ed"
+      }
+    ]
+  },
+  {
+    "key": "shopping",
+    "rebind": true,
+    "note": "Shopping list as a full custom page",
+    "bindings": [
+      {
+        "key": "events",
+        "data_source_id": "58f07e73-fce0-83b9-b74d-870e26274e62",
+        "properties": {
+          "title": "SGF Classes",
+          "dates": "Dates"
+        }
+      },
+      {
+        "key": "shopping",
+        "data_source_id": "43407e73-fce0-8120-ab01-000b732724af",
+        "properties": {
+          "title": "Item",
+          "ingredient": "Ingredient",
+          "amount": "Amount",
+          "need": "Needed by",
+          "for": "For",
+          "by": "Requested by",
+          "status": "Status",
+          "at": "Bought at",
+          "from": "From",
+          "day": "Day",
+          "class": "Class"
+        }
+      },
+      {
+        "key": "ingredients",
+        "data_source_id": "9c807e73-fce0-82b8-b019-073a6f33a02c",
+        "properties": {
+          "title": "Item",
+          "category": "Category",
+          "must": "Must be",
+          "where": "Where to buy"
+        }
+      },
+      {
+        "key": "days",
+        "data_source_id": "25107e73-fce0-8316-bc81-07db8255217b",
+        "properties": {
+          "title": "Day",
+          "date": "Date",
+          "event": "💜 CHT- Temple Events DB",
+          "breakfast": "BREAKFAST",
+          "lunch": "MAIN MEAL",
+          "supper": "SUPPER",
+          "dayType": "Day type",
+          "breakfastFor": "Breakfast cooked for",
+          "lunchFor": "Lunch cooked for",
+          "supperFor": "Supper cooked for"
+        }
+      },
+      {
+        "key": "dishes",
+        "data_source_id": "31907e73-fce0-83a6-8987-87cf81fba4c9",
+        "properties": {
+          "name": "Name",
+          "ingredients": "Ingredients"
+        }
+      },
+      {
+        "key": "feedback",
+        "data_source_id": "43a07e73-fce0-81fe-ae1e-000bad2c66d2",
+        "properties": {
+          "title": "Name",
+          "dashboard": "Dashboard",
+          "kind": "Kind",
+          "feedback": "Feedback",
+          "status": "Triage status",
+          "submitted": "Submitted at"
+        }
+      },
+      {
+        "key": "recipe",
+        "data_source_id": "43407e73-fce0-8148-853e-000ba327d6f9",
+        "properties": {
+          "title": "Line",
+          "dish": "Dish",
+          "ingredient": "Ingredient",
+          "amount": "Amount for 10",
+          "unit": "Unit",
+          "note": "Note"
+        }
+      }
+    ],
+    "definitionPages": [
+      {
+        "key": "kitchenBoard",
+        "page_id": "43407e73-fce0-8165-9c53-f2a5ea11c772"
+      },
+      {
+        "key": "plannerBoard",
+        "page_id": "43407e73-fce0-81c0-bfac-d6cd85fdc2b0"
+      },
+      {
+        "key": "diningBoard",
+        "page_id": "43407e73-fce0-81a2-bb10-e980bdc349ed"
+      }
+    ]
+  },
+  {
+    "key": "dining",
+    "rebind": true,
+    "note": "Dining room screen as a full custom page",
+    "bindings": [
+      {
+        "key": "events",
+        "data_source_id": "58f07e73-fce0-83b9-b74d-870e26274e62",
+        "properties": {
+          "title": "SGF Classes",
+          "dates": "Dates"
+        }
+      },
+      {
+        "key": "days",
+        "data_source_id": "25107e73-fce0-8316-bc81-07db8255217b",
+        "properties": {
+          "title": "Day",
+          "date": "Date",
+          "event": "💜 CHT- Temple Events DB",
+          "breakfast": "BREAKFAST",
+          "lunch": "MAIN MEAL",
+          "supper": "SUPPER",
+          "dayType": "Day type",
+          "breakfastNote": "Breakfast note",
+          "supperNote": "Supper note",
+          "breakfastFor": "Breakfast cooked for",
+          "lunchFor": "Lunch cooked for",
+          "supperFor": "Supper cooked for",
+          "breakfastServed": "Breakfast served",
+          "lunchServed": "Lunch served",
+          "supperServed": "Supper served",
+          "breakfastIn": "Breakfast signed up in house",
+          "breakfastOut": "Breakfast signed up outside",
+          "lunchIn": "Lunch signed up in house",
+          "lunchOut": "Lunch signed up outside",
+          "supperIn": "Supper signed up in house",
+          "supperOut": "Supper signed up outside"
+        }
+      },
+      {
+        "key": "dishes",
+        "data_source_id": "31907e73-fce0-83a6-8987-87cf81fba4c9",
+        "properties": {
+          "name": "Name",
+          "course": "Course",
+          "dietary": "Dietary",
+          "checked": "Labels checked"
+        }
+      },
+      {
+        "key": "participation",
+        "data_source_id": "96607e73-fce0-83ed-9b34-87e23d73ad89",
+        "properties": {
+          "name": "Name",
+          "event": "Event",
+          "status": "Status",
+          "arrival": "Arrival Date",
+          "departure": "Departure Date",
+          "meals": "Meals",
+          "chr": "CHR-Banquets",
+          "est": "EST-Banquets",
+          "thg": "THG-Banquets",
+          "lodging": "Lodging",
+          "room": "Room Assigned",
+          "waitlist": "Waiting List"
+        }
+      }
+    ],
+    "definitionPages": [
+      {
+        "key": "kitchenBoard",
+        "page_id": "43407e73-fce0-8165-9c53-f2a5ea11c772"
+      },
+      {
+        "key": "plannerBoard",
+        "page_id": "43407e73-fce0-81c0-bfac-d6cd85fdc2b0"
+      },
+      {
+        "key": "shoppingBoard",
+        "page_id": "43407e73-fce0-81e6-a5e2-f3cd09dc4a05"
+      }
+    ]
+  },
+  {
+    "key": "kitchen",
+    "rebind": true,
+    "instance": "kitchen-page",
+    "note": "Kitchen board as a full custom page",
+    "bindings": [
+      {
+        "key": "events",
+        "data_source_id": "58f07e73-fce0-83b9-b74d-870e26274e62",
+        "properties": {
+          "title": "SGF Classes",
+          "dates": "Dates"
+        }
+      },
+      {
+        "key": "participation",
+        "data_source_id": "96607e73-fce0-83ed-9b34-87e23d73ad89",
+        "properties": {
+          "name": "Name",
+          "event": "Event",
+          "status": "Status",
+          "arrival": "Arrival Date",
+          "departure": "Departure Date",
+          "meals": "Meals",
+          "person": "Person",
+          "lodging": "Lodging",
+          "waitlist": "Waiting List"
+        }
+      },
+      {
+        "key": "days",
+        "data_source_id": "25107e73-fce0-8316-bc81-07db8255217b",
+        "properties": {
+          "title": "Day",
+          "date": "Date",
+          "event": "💜 CHT- Temple Events DB",
+          "lunch": "MAIN MEAL",
+          "breakfast": "BREAKFAST",
+          "supper": "SUPPER",
+          "cook": "Main Meal Chef",
+          "breakfastCook": "Breakfast Chef",
+          "supperCook": "Supper Chef ",
+          "subcooks": "Sub-cooks",
+          "salad": "Salad by",
+          "dessert": "Dessert by",
+          "breakfastNote": "Breakfast note",
+          "supperNote": "Supper note",
+          "status": "Menu status",
+          "comments": "Comments",
+          "dayType": "Day type",
+          "breakfastFor": "Breakfast cooked for",
+          "lunchFor": "Lunch cooked for",
+          "supperFor": "Supper cooked for",
+          "banquetPlan": "Banquet plan",
+          "brunchPlan": "Brunch plan",
+          "breakfastServed": "Breakfast served",
+          "lunchServed": "Lunch served",
+          "supperServed": "Supper served"
+        }
+      },
+      {
+        "key": "dishes",
+        "data_source_id": "31907e73-fce0-83a6-8987-87cf81fba4c9",
+        "properties": {
+          "name": "Name",
+          "course": "Course",
+          "dietary": "Dietary",
+          "steps": "Steps source",
+          "ingredients": "Ingredients",
+          "archived": "Archived ",
+          "checked": "Labels checked"
+        }
+      },
+      {
+        "key": "ingredients",
+        "data_source_id": "9c807e73-fce0-82b8-b019-073a6f33a02c",
+        "properties": {
+          "title": "Item",
+          "unit": "Usual unit"
+        }
+      },
+      {
+        "key": "log",
+        "data_source_id": "43307e73-fce0-8180-b8e2-000bdccf5007",
+        "properties": {
+          "title": "Entry",
+          "day": "Day",
+          "dish": "Dish",
+          "ingredient": "Ingredient",
+          "meal": "Meal",
+          "cooked": "Cooked",
+          "unit": "Unit",
+          "people": "People served",
+          "left": "Left over"
+        }
+      },
+      {
+        "key": "inbox",
+        "data_source_id": "43307e73-fce0-8183-8305-000be3bd38fc",
+        "properties": {
+          "title": "Menu",
+          "class": "Class",
+          "status": "Status"
+        }
+      },
+      {
+        "key": "feedback",
+        "data_source_id": "43a07e73-fce0-81fe-ae1e-000bad2c66d2",
+        "properties": {
+          "title": "Name",
+          "dashboard": "Dashboard",
+          "kind": "Kind",
+          "feedback": "Feedback",
+          "status": "Triage status",
+          "submitted": "Submitted at"
+        }
+      },
+      {
+        "key": "recipe",
+        "data_source_id": "43407e73-fce0-8148-853e-000ba327d6f9",
+        "properties": {
+          "title": "Line",
+          "dish": "Dish",
+          "ingredient": "Ingredient",
+          "amount": "Amount for 10",
+          "unit": "Unit",
+          "note": "Note"
+        }
+      },
+      {
+        "key": "leftovers",
+        "data_source_id": "43407e73-fce0-8153-a048-000b09849f0f",
+        "properties": {
+          "title": "Label",
+          "dish": "Dish",
+          "day": "Day",
+          "meal": "Meal",
+          "container": "Container",
+          "count": "Count",
+          "storage": "Storage",
+          "status": "Status",
+          "serveAt": "Serve at",
+          "class": "Class"
+        }
+      }
+    ],
+    "definitionPages": [
+      {
+        "key": "plannerBoard",
+        "page_id": "43407e73-fce0-81c0-bfac-d6cd85fdc2b0"
+      },
+      {
+        "key": "shoppingBoard",
+        "page_id": "43407e73-fce0-81e6-a5e2-f3cd09dc4a05"
+      },
+      {
+        "key": "diningBoard",
+        "page_id": "43407e73-fce0-81a2-bb10-e980bdc349ed"
+      }
+    ]
+  },
+  {
+    "key": "prep",
+    "target": "44607e73fce0815e8086f539d73319c4",
+    "note": "Class Prep Timeline (12-week waterfall, read-only)",
+    "rebind": true,
+    "bindings": [
+      {
+        "key": "events",
+        "data_source_id": "58f07e73-fce0-83b9-b74d-870e26274e62",
+        "properties": {
+          "title": "SGF Classes",
+          "dates": "Dates"
+        }
+      },
+      {
+        "key": "participation",
+        "data_source_id": "96607e73-fce0-83ed-9b34-87e23d73ad89",
+        "properties": {
+          "name": "Name",
+          "event": "Event",
+          "status": "Status",
+          "regType": "Registration Type",
+          "arrival": "Arrival Date",
+          "departure": "Departure Date",
+          "lodging": "Lodging",
+          "meals": "Meals",
+          "room": "Room Assigned",
+          "waitlist": "Waiting List"
+        }
+      },
+      {
+        "key": "seats",
+        "data_source_id": "43107e73-fce0-81d2-b869-000b30fa1f7a",
+        "properties": {
+          "event": "Event",
+          "area": "Service area",
+          "role": "Role",
+          "state": "State"
+        }
+      },
+      {
+        "key": "areas",
+        "data_source_id": "410312d2-bfc6-4320-bf0a-2beb9ffa2b15",
+        "properties": {
+          "name": "Area",
+          "active": "Active",
+          "need": "Typical helpers needed"
+        }
+      },
+      {
+        "key": "days",
+        "data_source_id": "25107e73-fce0-8316-bc81-07db8255217b",
+        "properties": {
+          "title": "Day",
+          "date": "Date",
+          "event": "💜 CHT- Temple Events DB",
+          "breakfast": "BREAKFAST",
+          "lunch": "MAIN MEAL",
+          "supper": "SUPPER"
+        }
+      },
+      {
+        "key": "plan",
+        "data_source_id": "43307e73-fce0-81d8-9d39-000be1fd73b8",
+        "properties": {
+          "title": "Step",
+          "event": "Event",
+          "letterType": "Letter type",
+          "week": "Prep week",
+          "status": "Status"
+        }
+      },
+      {
+        "key": "comms",
+        "data_source_id": "821f79b1-0c77-4579-b89a-62687089911e",
+        "properties": {
+          "title": "Subject",
+          "status": "Status",
+          "step": "Plan step",
+          "event": "Event",
+          "letterType": "Letter type"
+        }
+      },
+      {
+        "key": "feedback",
+        "data_source_id": "43a07e73-fce0-81fe-ae1e-000bad2c66d2",
+        "properties": {
+          "title": "Name",
+          "dashboard": "Dashboard",
+          "kind": "Kind",
+          "feedback": "Feedback",
+          "status": "Triage status",
+          "submitted": "Submitted at"
+        }
+      }
+    ]
+  }
+]

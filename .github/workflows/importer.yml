@@ -1,0 +1,112 @@
+name: Tally importer
+
+# Deploys the Tally importer worker (folder importer/) and lets us run it by hand.
+# The dashboards worker has its own workflow (deploy.yml); this one never touches it.
+
+on:
+  push:
+    branches: [main]
+    paths: ["importer/**", ".github/workflows/importer.yml"]
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "deploy, settings (apply mode and max below), run (run once now and show the log), status"
+        required: true
+        default: status
+      mode:
+        description: "For settings: dry (plans only) or live"
+        required: false
+        default: dry
+      max:
+        description: "For settings: most intake rows per run (0 = no limit)"
+        required: false
+        default: "0"
+
+permissions:
+  contents: write   # saves importer/workers.json and the status report back to the repo
+
+concurrency:
+  group: notion-importer
+  cancel-in-progress: false
+
+jobs:
+  importer:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: importer
+        shell: bash -o pipefail -e {0}
+    env:
+      NOTION_API_TOKEN: ${{ secrets.NOTION_API_TOKEN }}   # IT token: only used to deploy and manage the worker
+      NOTION_KEYRING: "0"
+      NOTION_WORKSPACE_ID: faa07e73-fce0-810b-941e-0003d1b2bb13
+      ACTION: ${{ github.event.inputs.action || 'deploy' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install
+        run: |
+          mkdir -p ../ci-status-importer && : > ../ci-status-importer/log.txt
+          npm install 2>&1 | tail -3
+          npm install --global ntn 2>&1 | tail -1
+
+      - name: Deploy
+        if: env.ACTION == 'deploy'
+        run: |
+          if [ -f workers.json ]; then
+            ntn workers deploy --yes 2>&1 | tee -a ../ci-status-importer/log.txt
+          else
+            ntn workers deploy --yes --name toc-tally-importer 2>&1 | tee -a ../ci-status-importer/log.txt
+          fi
+
+      - name: Set the worker's settings
+        if: env.ACTION == 'deploy' || env.ACTION == 'settings'
+        env:
+          # Uses the IT token until the importer gets its own connection.
+          IMPORTER_TOKEN: ${{ secrets.TALLY_IMPORTER_TOKEN || secrets.NOTION_API_TOKEN }}
+          IMPORTER_MODE: ${{ github.event.inputs.mode || vars.IMPORTER_MODE || 'dry' }}
+          IMPORTER_MAX: ${{ github.event.inputs.max || vars.IMPORTER_MAX || '0' }}
+        run: |
+          # A plain deploy keeps the worker's current mode; only the settings action (or a repo variable) changes it.
+          # (Dec 28: a push-deploy reset the importer to dry run for 38 hours.)
+          if [ "$ACTION" = "settings" ] || [ -n "${{ vars.IMPORTER_MODE }}" ]; then
+            ntn workers env set "IMPORTER_MODE=$IMPORTER_MODE" "IMPORTER_MAX=$IMPORTER_MAX" 2>&1 | sed -E 's/=.*/=<set>/' | tee -a ../ci-status-importer/log.txt
+          else
+            echo "Mode left as it was (plain deploy)" | tee -a ../ci-status-importer/log.txt
+          fi
+          if [ -n "$IMPORTER_TOKEN" ]; then
+            ntn workers env set "NOTION_API_TOKEN=$IMPORTER_TOKEN" > /dev/null 2>&1 && echo "Importer token: set" | tee -a ../ci-status-importer/log.txt
+          else
+            echo "::warning::TALLY_IMPORTER_TOKEN secret is not set: the importer can't read Notion yet."
+            echo "Importer token: missing" | tee -a ../ci-status-importer/log.txt
+          fi
+          [ "$ACTION" = "settings" ] && echo "mode=$IMPORTER_MODE max=$IMPORTER_MAX" | tee -a ../ci-status-importer/log.txt || true
+
+      - name: Run once now
+        if: env.ACTION == 'run'
+        run: |
+          ntn workers sync trigger tallyImport 2>&1 | tee -a ../ci-status-importer/log.txt
+          sleep 45
+
+      - name: Status and latest log
+        if: always()
+        shell: bash {0}
+        run: |
+          [ -f workers.json ] || exit 0
+          { echo "== sync status"; ntn workers sync status tallyImport; echo "== recent runs"; ntn workers runs list --page-size 5 --plain; } 2>&1 | tee -a ../ci-status-importer/log.txt
+          # The worker's own run logs are not saved here: they can hold people's names. Read them in Notion.
+
+      - name: Save report and workers.json
+        if: always()
+        shell: bash {0}
+        run: |
+          cd ..
+          sed -i -E 's/(secret_|ntn_|nt[a-z]_)[A-Za-z0-9]{10,}/[redacted]/g' ci-status-importer/log.txt
+          echo "run: ${{ github.run_id }}  action: $ACTION  time: $(date -u +%FT%TZ)" > ci-status-importer/summary.txt
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          git add ci-status-importer importer/workers.json 2>/dev/null || git add ci-status-importer
+          git commit -m "Importer status report [skip ci]" || exit 0
+          for i in 1 2 3 4 5; do git pull --rebase origin main && git push && exit 0; sleep $((i * 5)); done
+          exit 1

@@ -1,0 +1,30 @@
+{
+  "name": "toc-dashboards",
+  "private": true,
+  "type": "module",
+  "description": "I AM Temple of Chicago event dashboards (Notion custom blocks)",
+  "dependencies": {
+    "@notionhq/workers": "^0.9.14",
+    "html2canvas-pro": "^2.5.0",
+    "jspdf": "^4.2.1"
+  },
+  "devDependencies": {
+    "@notionhq/custom-blocks": "^0.10.0",
+    "@types/node": "^26.6.5",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.4"
+  },
+  "scripts": {
+    "build": "tsc",
+    "check": "node scripts/check-queries.mjs && tsc --noEmit && tsc -p blocks/toc-test/tsconfig.json --noEmit && tsc -p blocks/signups/tsconfig.json --noEmit && tsc -p blocks/rooms/tsconfig.json --noEmit && tsc -p blocks/jobs/tsconfig.json --noEmit && tsc -p blocks/lobby/tsconfig.json --noEmit && tsc -p blocks/outreach/tsconfig.json --noEmit && tsc -p blocks/overview/tsconfig.json --noEmit && tsc -p blocks/kitchen/tsconfig.json --noEmit && tsc -p blocks/crew/tsconfig.json --noEmit && tsc -p blocks/letters/tsconfig.json --noEmit && tsc -p blocks/jobs2/tsconfig.json --noEmit && tsc -p blocks/rooms2/tsconfig.json --noEmit && tsc -p blocks/planner/tsconfig.json --noEmit && tsc -p blocks/shopping/tsconfig.json --noEmit && tsc -p blocks/dining/tsconfig.json --noEmit && tsc -p blocks/prep/tsconfig.json --noEmit"
+  },
+  "engines": {
+    "node": ">=22.23.4",
+    "npm": ">=10.9.9"
+  }
+}
